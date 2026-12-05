@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: aeropahe
+    name: project-anime
     env: node
     plan: free
     buildCommand: npm install
