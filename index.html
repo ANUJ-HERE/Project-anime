@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroPahe</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0d0d0f; color: #e2e2e2; font-family: Arial, sans-serif; font-size: 14px; min-height: 100vh; }
+header { background: #131316; border-bottom: 1px solid #1e1e24; padding: 12px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; }
+.logo { font-size: 18px; font-weight: bold; color: #7c6aff; white-space: nowrap; }
+.search-wrap { display: flex; flex: 1; gap: 6px; }
+#search-input { flex: 1; background: #1e1e28; border: 1px solid #2a2a38; color: #e2e2e2; padding: 8px 12px; border-radius: 6px; font-size: 14px; outline: none; }
+#search-input:focus { border-color: #7c6aff; }
+.btn { background: #7c6aff; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+.btn:active { background: #6355dd; }
+.btn.sec { background: #2a2a38; }
+#main { padding: 16px; }
+.section-title { font-size: 13px; color: #7c6aff; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.card { background: #131316; border: 1px solid #1e1e24; border-radius: 8px; overflow: hidden; cursor: pointer; }
+.card:active { border-color: #7c6aff; }
+.card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #1e1e28; }
+.card-info { padding: 7px 8px; }
+.card-title { font-size: 12px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-ep { font-size: 11px; color: #888; margin-top: 4px; }
+.ep-list { display: flex; flex-direction: column; gap: 6px; }
+.ep-item { background: #131316; border: 1px solid #1e1e24; border-radius: 6px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.ep-item:active { border-color: #7c6aff; }
+.ep-num { font-size: 14px; font-weight: bold; color: #7c6aff; min-width: 36px; }
+.ep-label { flex: 1; font-size: 13px; color: #bbb; }
+.player-wrap { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #000; z-index: 200; display: flex; flex-direction: column; }
+.player-top { background: #131316; padding: 10px 14px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.player-title { flex: 1; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#video-el { width: 100%; flex: 1; background: #000; display: block; }
+.player-ctrl { background: #131316; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex-shrink: 0; min-height: 48px; }
+.q-btn { background: #2a2a38; border: 1px solid #3a3a4a; color: #e2e2e2; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+.q-btn.active { background: #7c6aff; border-color: #7c6aff; color: #fff; }
+.dl-btn { background: #1a3a1a; border: 1px solid #2a5a2a; color: #6fcf6f; padding: 5px 10px; border-radius: 4px; font-size: 12px; text-decoration: none; display: inline-block; cursor: pointer; }
+.loading { text-align: center; padding: 32px; color: #666; }
+.spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid #2a2a38; border-top-color: #7c6aff; border-radius: 50%; animation: spin 0.7s linear infinite; margin-bottom: 10px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.err { background: #2a1515; border: 1px solid #5a2a2a; color: #ff8080; padding: 12px; border-radius: 6px; font-size: 13px; }
+.back-btn { background: none; border: none; color: #7c6aff; cursor: pointer; font-size: 20px; padding: 0 4px; }
+.pagination { display: flex; gap: 8px; align-items: center; margin-top: 14px; }
+.page-info { font-size: 12px; color: #888; flex: 1; text-align: center; }
+.anime-header { display: flex; gap: 14px; margin-bottom: 16px; }
+.anime-poster { width: 90px; border-radius: 6px; flex-shrink: 0; object-fit: cover; }
+.anime-meta h2 { font-size: 15px; margin-bottom: 6px; line-height: 1.3; }
+.meta-row { font-size: 11px; color: #888; margin-bottom: 3px; }
+.mode-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.mode-tab { padding: 5px 14px; border-radius: 4px; border: 1px solid #2a2a38; background: #1e1e28; color: #aaa; cursor: pointer; font-size: 12px; }
+.mode-tab.active { background: #7c6aff; border-color: #7c6aff; color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">AeroPahe</span>
+  <div class="search-wrap">
+    <input id="search-input" type="text" placeholder="Search anime..." autocomplete="off">
+    <button class="btn" onclick="do_search()">Search</button>
+  </div>
+</header>
+<div id="main"></div>
+<div id="player-overlay" style="display:none" class="player-wrap">
+  <div class="player-top">
+    <button class="back-btn" onclick="close_player()">✕</button>
+    <span class="player-title" id="player-title">...</span>
+  </div>
+  <video id="video-el" controls playsinline></video>
+  <div class="player-ctrl" id="player-ctrl"></div>
+</div>
+<script>
+var G = { anime: null, ep_page: 1, ep_total: 1, mode: 'sub', hls_inst: null, al_id: null };
+
+function el(id) { return document.getElementById(id); }
+function main() { return el('main'); }
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function set_loading() { main().innerHTML = '<div class="loading"><div class="spinner"></div><br>Loading...</div>'; }
+function set_error(msg) { main().innerHTML = '<div class="loading"><div class="err">' + esc(msg) + '</div></div>'; }
+
+async function api(url) {
+  var r = await fetch(url);
+  var d = await r.json();
+  if (!r.ok) throw new Error(d.error || 'request failed');
+  return d;
+}
+
+function render_home() {
+  set_loading();
+  api('/api/recent').then(function(data) {
+    var items = data.data || [];
+    var html = '<p class="section-title">Trending Anime</p><div class="grid">';
+    items.forEach(function(item) {
+      html += '<div class="card" onclick="open_anime(\'' + esc(item.session) + '\',\'' + esc(item.anime_title) + '\',\'' + esc(item.poster) + '\')">';
+      html += '<img src="' + esc(item.poster) + '" loading="lazy" onerror="this.style.display=\'none\'">';
+      html += '<div class="card-info"><div class="card-title">' + esc(item.anime_title) + '</div>';
+      html += '<div class="card-ep">' + esc(String(item.episode)) + ' eps</div></div></div>';
+    });
+    html += '</div>';
+    main().innerHTML = html;
+  }).catch(function(e) { set_error(e.message); });
+}
+
+function do_search() {
+  var q = el('search-input').value.trim();
+  if (!q) return;
+  set_loading();
+  api('/api/search?q=' + encodeURIComponent(q)).then(function(data) {
+    var items = data.data || [];
+    if (!items.length) { main().innerHTML = '<div class="loading">No results</div>'; return; }
+    var html = '<p class="section-title">Results for "' + esc(q) + '"</p><div class="grid">';
+    items.forEach(function(item) {
+      html += '<div class="card" onclick="open_anime(\'' + esc(item.session) + '\',\'' + esc(item.title) + '\',\'' + esc(item.poster) + '\')">';
+      html += '<img src="' + esc(item.poster) + '" loading="lazy" onerror="this.style.display=\'none\'">';
+      html += '<div class="card-info"><div class="card-title">' + esc(item.title) + '</div>';
+      html += '<div class="card-ep">' + esc(item.type) + ' · ' + esc(String(item.episodes)) + ' eps</div></div></div>';
+    });
+    html += '</div>';
+    main().innerHTML = html;
+  }).catch(function(e) { set_error(e.message); });
+}
+
+function open_anime(id, title, poster) {
+  G.anime    = { id: id, title: title, poster: poster };
+  G.ep_page  = 1;
+  G.mode     = 'sub';
+  G.al_id    = null;
+  load_episodes();
+}
+
+function load_episodes() {
+  set_loading();
+  api('/api/episodes?session=' + G.anime.id + '&page=' + G.ep_page).then(function(data) {
+    G.ep_total = data.last_page || 1;
+    G.al_id    = data.al_id || null;
+    var items  = data.data || [];
+
+    var html = '<button class="btn sec" style="margin-bottom:12px" onclick="render_home()">← Home</button>';
+    html += '<div class="anime-header">';
+    if (G.anime.poster) html += '<img class="anime-poster" src="' + esc(G.anime.poster) + '" onerror="this.style.display=\'none\'">';
+    html += '<div class="anime-meta"><h2>' + esc(G.anime.title) + '</h2>';
+    html += '<div class="meta-row">' + (data.total || 0) + ' episodes</div></div></div>';
+
+    html += '<div class="mode-tabs">';
+    html += '<div class="mode-tab ' + (G.mode === 'sub' ? 'active' : '') + '" onclick="set_mode(\'sub\')">SUB</div>';
+    html += '<div class="mode-tab ' + (G.mode === 'dub' ? 'active' : '') + '" onclick="set_mode(\'dub\')">DUB</div>';
+    html += '</div>';
+
+    if (!items.length) {
+      html += '<div class="err">No episodes found. This anime may not be available on AllAnime yet.</div>';
+    } else {
+      html += '<p class="section-title">Episodes</p><div class="ep-list">';
+      items.forEach(function(ep) {
+        html += '<div class="ep-item" onclick="open_episode(\'' + esc(ep.anime_id) + '\',\'' + esc(ep.episode) + '\')">';
+        html += '<span class="ep-num">#' + esc(ep.episode) + '</span>';
+        html += '<span class="ep-label">Episode ' + esc(ep.episode) + '</span>';
+        html += '<span class="btn sec" style="font-size:12px;padding:6px 10px;">Watch</span>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    if (G.ep_total > 1) {
+      html += '<div class="pagination">';
+      if (G.ep_page > 1) html += '<button class="btn sec" onclick="change_page(' + (G.ep_page-1) + ')">← Prev</button>';
+      html += '<span class="page-info">Page ' + G.ep_page + ' / ' + G.ep_total + '</span>';
+      if (G.ep_page < G.ep_total) html += '<button class="btn" onclick="change_page(' + (G.ep_page+1) + ')">Next →</button>';
+      html += '</div>';
+    }
+
+    main().innerHTML = html;
+  }).catch(function(e) { set_error(e.message); });
+}
+
+function set_mode(mode) { G.mode = mode; G.ep_page = 1; load_episodes(); }
+function change_page(p) { G.ep_page = p; load_episodes(); }
+
+function open_episode(anime_id, ep_no) {
+  el('player-title').textContent = G.anime.title + ' — Episode ' + ep_no;
+  el('player-ctrl').innerHTML = '<div class="loading" style="padding:8px;color:#888">Fetching stream...</div>';
+  el('player-overlay').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+
+  api('/api/stream?anime_id=' + encodeURIComponent(anime_id) + '&ep_no=' + encodeURIComponent(ep_no) + '&mode=' + G.mode)
+    .then(function(data) {
+      if (!data.links || !data.links.length) throw new Error('No streams found');
+      render_quality_buttons(data.links, ep_no);
+      play_link(data.links[0], ep_no);
+    })
+    .catch(function(e) {
+      el('player-ctrl').innerHTML = '<div class="err">' + esc(e.message) + '</div>';
+    });
+}
+
+function render_quality_buttons(links, ep_no) {
+  var html = '<span style="font-size:12px;color:#888;margin-right:4px">Quality:</span>';
+  links.forEach(function(lk, i) {
+    var label = lk.resolution !== 'auto' ? lk.resolution + 'p' : lk.provider;
+    html += '<button class="q-btn' + (i === 0 ? ' active' : '') + '" onclick="switch_quality(this,' + i + ')">' + esc(label) + '</button>';
+  });
+  html += ' <span id="dl-slot"></span>';
+  el('player-ctrl').innerHTML = html;
+  el('player-ctrl')._links = links;
+  el('player-ctrl')._ep_no = ep_no;
+}
+
+function switch_quality(btn, idx) {
+  var ctrl  = el('player-ctrl');
+  var links = ctrl._links;
+  var ep_no = ctrl._ep_no;
+  ctrl.querySelectorAll('.q-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  play_link(links[idx], ep_no);
+}
+
+function play_link(lk, ep_no) {
+  var video    = el('video-el');
+  var proxy    = '/api/proxy-stream?url=' + encodeURIComponent(lk.url);
+  var is_m3u8  = lk.url.includes('.m3u8');
+
+  if (G.hls_inst) { G.hls_inst.destroy(); G.hls_inst = null; }
+
+  var dl_html = '';
+  if (!is_m3u8) {
+    video.src = proxy;
+    video.play();
+    dl_html = '<a class="dl-btn" href="' + proxy + '" download="ep-' + esc(String(ep_no)) + '.mp4">↓ Download</a>';
+  } else {
+    var m3u8_proxy = '/api/proxy-m3u8?url=' + encodeURIComponent(lk.url);
+    if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+      var h = new Hls();
+      h.loadSource(m3u8_proxy);
+      h.attachMedia(video);
+      h.on(Hls.Events.MANIFEST_PARSED, function() { video.play(); });
+      G.hls_inst = h;
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = m3u8_proxy;
+      video.play();
+    }
+    dl_html = '<span style="font-size:11px;color:#888">HLS — use browser menu to save</span>';
+  }
+
+  var dl_slot = el('dl-slot');
+  if (dl_slot) dl_slot.innerHTML = dl_html;
+}
+
+function close_player() {
+  if (G.hls_inst) { G.hls_inst.destroy(); G.hls_inst = null; }
+  el('video-el').pause();
+  el('video-el').src = '';
+  el('player-overlay').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+el('search-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' || e.keyCode === 13) do_search();
+});
+
+var s = document.createElement('script');
+s.src = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.4.12/hls.min.js';
+document.head.appendChild(s);
+
+render_home();
+</script>
+</body>
+</html>
