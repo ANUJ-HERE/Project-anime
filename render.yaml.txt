@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: aeropahe
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: WORKER_URL
+        value: https://your-anime-worker.your-subdomain.workers.dev
