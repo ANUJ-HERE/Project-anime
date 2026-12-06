@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroPahe — Anime Streaming &amp; Episodes</title>
+  <meta name="description" content="Fast, low-data anime streaming with Japanese voice, English dubs, WebVTT subtitles, and 360p-1080p quality control. Developed by ANUJ." />
+  <meta name="theme-color" content="#0B0B0D" />
+  <script nomodule>window.location.replace('/lite');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.4.12/hls.min.js"></script>
+  <style>
+    :root {
+      --bg: #0B0B0D;
+      --surface: #141418;
+      --surface-2: #1B1B21;
+      --border: #26262E;
+      --accent: #D5015B;
+      --accent-hover: #B8014E;
+      --text: #F4F4F5;
+      --muted: #A1A1AA;
+      --dim: #71717A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    body { display: flex; flex-direction: column; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+    .font-display { font-family: 'Outfit', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+    @media (min-width: 640px) { .container { padding: 0 24px; } }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 11, 13, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; min-height: 60px; flex-wrap: wrap; padding: 8px 0;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 2px;
+      font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.03em;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .brand span { color: var(--accent); }
+    .nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;
+      color: var(--muted); transition: background 0.15s, color 0.15s; white-space: nowrap;
+    }
+    .nav-btn:hover { color: #fff; background: var(--surface); }
+    .nav-btn.active { color: #fff; background: var(--accent); }
+    .search-wrap { position: relative; flex: 1; max-width: 340px; min-width: 200px; }
+    .search-input {
+      width: 100%; height: 38px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 0 36px 0 12px; font-size: 13px; color: var(--text); outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-clear {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      color: var(--dim); font-size: 16px; padding: 2px 6px; display: none;
+    }
+    .search-clear.show { display: block; }
+    .search-dd {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.75); overflow: hidden; z-index: 60;
+      max-height: 400px; overflow-y: auto; display: none;
+    }
+    .search-dd.open { display: block; }
+    .dd-item {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      padding: 9px 12px; border-bottom: 1px solid rgba(38,38,46,0.6); transition: background 0.12s;
+    }
+    .dd-item:last-child { border-bottom: none; }
+    .dd-item:hover { background: var(--surface-2); }
+    .dd-thumb {
+      width: 38px; height: 52px; border-radius: 4px; object-fit: cover;
+      background: #1E1E26; flex-shrink: 0;
+    }
+    .dd-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+    .dd-meta { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+    .lite-link {
+      padding: 7px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 12px; font-weight: 600; color: var(--muted);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .lite-link:hover { border-color: #3f3f4a; color: #fff; }
+
+    /* Main Content */
+    main { flex: 1; padding: 26px 0 48px; }
+    .section-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px;
+    }
+    .section-title { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .section-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    /* 16:9 AnimePahe Latest Releases Grid */
+    .grid-wide {
+      display: grid; gap: 16px;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+    @media (min-width: 560px) { .grid-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 900px) { .grid-wide { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .wide-card {
+      position: relative; display: block; width: 100%; text-align: left;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; transition: border-color 0.16s, transform 0.16s;
+    }
+    .wide-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .wide-media { position: relative; aspect-ratio: 16 / 9; background: #16161C; overflow: hidden; }
+    .wide-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s; }
+    .wide-card:hover .wide-media img { transform: scale(1.03); }
+    .wide-grad {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(11,11,13,0.96) 0%, rgba(11,11,13,0.35) 50%, rgba(11,11,13,0.05) 100%);
+    }
+    .wide-overlay {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 14px;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+    }
+    .wide-title {
+      font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 600; color: #fff;
+      line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .wide-meta { font-size: 11px; color: #D4D4D8; margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+    .ep-tag {
+      background: var(--accent); color: #fff; font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 5px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* 2:3 Poster Grid (Directory / Top / Watchlist) */
+    .grid-poster {
+      display: grid; gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (min-width: 640px) { .grid-poster { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 900px) { .grid-poster { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (min-width: 1140px) { .grid-poster { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+    .poster-card {
+      display: flex; flex-direction: column; text-align: left; width: 100%;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+      overflow: hidden; transition: border-color 0.16s, transform 0.16s;
+    }
+    .poster-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .poster-media { position: relative; aspect-ratio: 2 / 3; background: #16161C; overflow: hidden; }
+    .poster-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .poster-score {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(11,11,13,0.86); color: #FDE047;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .poster-body { padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .poster-title {
+      font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .poster-meta { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+    /* Filters (A-Z + Genres) */
+    .filter-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .letter-row { display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip-btn {
+      padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      transition: all 0.14s; white-space: nowrap;
+    }
+    .chip-btn:hover { color: #fff; border-color: #3f3f4a; }
+    .chip-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .genre-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    /* Pagination */
+    .pager {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 26px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 36px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      transition: background 0.15s, border-color 0.15s; white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: #4b4b58; background: var(--surface-2); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    /* Detail View */
+    .detail-hero {
+      position: relative; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--surface); margin-bottom: 24px;
+    }
+    .detail-banner {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.24;
+    }
+    .detail-banner-grad {
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, rgba(11,11,13,0.96) 0%, rgba(11,11,13,0.82) 55%, rgba(11,11,13,0.92) 100%);
+    }
+    .detail-content {
+      position: relative; z-index: 2; padding: 24px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    @media (min-width: 768px) { .detail-content { flex-direction: row; align-items: flex-start; padding: 28px; } }
+    .detail-poster {
+      width: 170px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px;
+      border: 1px solid var(--border); background: #16161C; flex-shrink: 0;
+    }
+    .detail-info { flex: 1; min-width: 0; }
+    .detail-title { font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+    .detail-native { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .detail-facts {
+      display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px;
+      font-size: 13px; color: #D4D4D8;
+    }
+    .detail-synopsis { margin-top: 14px; font-size: 14px; line-height: 1.65; color: #D4D4D8; max-width: 78ch; }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+    /* Episodes List */
+    .ep-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .seg-group {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 3px; gap: 3px;
+    }
+    .seg-btn {
+      padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--muted);
+    }
+    .seg-btn.active { background: var(--accent); color: #fff; }
+    .seg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .ep-grid {
+      display: grid; gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    }
+    .ep-btn {
+      height: 40px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface); font-family: 'JetBrains Mono', monospace;
+      font-size: 13px; font-weight: 600; color: var(--text); transition: all 0.14s;
+    }
+    .ep-btn:hover { border-color: var(--accent); background: rgba(213,1,91,0.16); color: #fff; }
+    .ep-btn.watched { border-color: #3f3f4a; color: var(--muted); }
+
+    /* Cinema Video Player Modal */
+    .modal {
+      position: fixed; inset: 0; z-index: 80; background: #050507;
+      display: none; flex-direction: column;
+    }
+    .modal.open { display: flex; }
+    .player-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 18px; background: var(--bg); border-bottom: 1px solid var(--border);
+    }
+    .player-meta { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+    .player-title { font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 700; margin-top: 2px; }
+    .player-stage {
+      position: relative; flex: 1; background: #000;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .player-stage video { width: 100%; height: 100%; max-height: calc(100vh - 170px); object-fit: contain; }
+    .player-stage:fullscreen video { max-height: 100vh; }
+    video::cue {
+      background: rgba(0,0,0,0.78); color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600;
+      text-shadow: 0 2px 3px rgba(0,0,0,0.95);
+    }
+    .sub-overlay {
+      position: absolute; left: 16px; right: 16px; bottom: 68px; z-index: 20;
+      pointer-events: none; display: none; justify-content: center; text-align: center;
+    }
+    .sub-overlay.visible { display: flex; }
+    .sub-box {
+      max-width: 820px; background: rgba(0,0,0,0.78); border-radius: 6px;
+      padding: 6px 14px; color: #fff; font-weight: 600; line-height: 1.35;
+      text-shadow: 0 2px 3px rgba(0,0,0,0.95);
+    }
+    .sub-box.sm { font-size: 13px; }
+    .sub-box.md { font-size: 17px; }
+    .sub-box.lg { font-size: 22px; }
+    .stage-overlay {
+      position: absolute; inset: 0; z-index: 25; background: rgba(0,0,0,0.72);
+      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center;
+    }
+    .stage-overlay.show { display: flex; }
+    .player-bar {
+      background: var(--bg); border-top: 1px solid var(--border);
+      padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px;
+    }
+    .bar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .q-btn {
+      padding: 6px 10px; border-radius: 6px; font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; font-weight: 600; color: var(--muted);
+    }
+    .q-btn.active { background: #F4F4F5; color: #09090B; }
+    .sub-select {
+      height: 36px; max-width: 150px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface);
+      padding: 0 8px; font-size: 12px; color: var(--text);
+    }
+
+    /* Status / Empty / Loading */
+    .state-box {
+      border: 1px solid var(--border); background: var(--surface); border-radius: 12px;
+      padding: 36px 20px; text-align: center; color: var(--muted); font-size: 14px;
+    }
+    .err-box { border-color: rgba(213,1,91,0.5); color: #FDA4AF; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border); background: #08080A; margin-top: auto;
+      padding: 40px 0 32px;
+    }
+    .footer-grid {
+      display: grid; gap: 28px;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+    @media (min-width: 768px) { .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; } }
+    .footer-h { font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+    .footer-p { font-size: 13px; line-height: 1.65; color: var(--dim); }
+    .footer-list { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: var(--muted); }
+    .footer-bottom {
+      margin-top: 28px; padding-top: 22px; border-top: 1px solid rgba(38,38,46,0.7);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .dev-credit {
+      display: inline-flex; align-items: baseline; gap: 8px;
+      font-family: 'Outfit', sans-serif; font-size: 14px; color: var(--muted); letter-spacing: 0.02em;
+    }
+    .dev-name {
+      font-size: 19px; font-weight: 800; letter-spacing: 0.14em;
+      background: linear-gradient(90deg, #FFFFFF 0%, #FF4D94 55%, #D5015B 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <button type="button" class="brand" id="btnHomeLogo">aero<span>pahe</span></button>
+      <nav class="nav" aria-label="Main navigation">
+        <button type="button" class="nav-btn active" data-tab="home">Home</button>
+        <button type="button" class="nav-btn" data-tab="directory">Anime A-Z</button>
+        <button type="button" class="nav-btn" data-tab="top">Top</button>
+        <button type="button" class="nav-btn" data-tab="watchlist">Watchlist</button>
+      </nav>
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="search" placeholder="Search anime..." autocomplete="off" />
+        <button id="searchClear" class="search-clear" type="button" aria-label="Clear search">&times;</button>
+        <div id="searchDropdown" class="search-dd"></div>
+      </div>
+      <a href="/lite" class="lite-link" title="Android 5.1.1 / Low-End Device Mode">Android Lite</a>
+    </div>
+  </header>
+
+  <main class="container" id="appMain"></main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom:10px;">aero<span>pahe</span></div>
+          <p class="footer-p">
+            Lightweight dark-mode anime streaming engineered for sharp clarity at minimal data consumption.
+            Supports 360p, 480p, 720p, and 1080p adaptive streams, Japanese voice + synchronized WebVTT subtitles, English dubs, and dedicated Android 5.1.1 Lite mode.
+          </p>
+        </div>
+        <div>
+          <div class="footer-h">More Info</div>
+          <ul class="footer-list">
+            <li>Quality Control: Auto, 360p, 480p, 720p, 1080p</li>
+            <li>Low Data Mode: Smart tight HLS buffering</li>
+            <li>Audio Tracks: Japanese SUB &amp; English DUB</li>
+            <li>Subtitles: Synchronized WebVTT + Language Switcher</li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-h">Quick Access</div>
+          <ul class="footer-list">
+            <li><button type="button" class="nav-link-foot" data-tab="home">Latest Releases</button></li>
+            <li><button type="button" class="nav-link-foot" data-tab="directory">A-Z Anime Directory</button></li>
+            <li><button type="button" class="nav-link-foot" data-tab="top">Top Rated Anime</button></li>
+            <li><a href="/lite">Android 5.1.1 Lite Version</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="footer-p">&copy; <span id="yrNow"></span> AeroPahe. Minimal Data, Maximum Clarity.</span>
+        <div class="dev-credit">
+          <span>Developed by</span>
+          <span class="dev-name">ANUJ</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cinema Video Player Modal -->
+  <div id="playerModal" class="modal" role="dialog" aria-modal="true">
+    <div class="player-top">
+      <div style="min-width:0;flex:1;">
+        <div id="playerMeta" class="player-meta">Episode 1</div>
+        <div id="playerTitle" class="player-title">Loading...</div>
+      </div>
+      <button id="btnClosePlayer" type="button" class="btn" aria-label="Close player">&times; Close</button>
+    </div>
+
+    <div id="playerStage" class="player-stage">
+      <video id="videoEl" controls playsinline preload="metadata" crossorigin="anonymous"></video>
+      <div id="subOverlay" class="sub-overlay"><div id="subBox" class="sub-box md"></div></div>
+      <div id="playSoundOverlay" class="stage-overlay">
+        <button id="btnPlayWithSound" type="button" class="btn btn-accent" style="height:44px;padding:0 22px;font-size:14px;">
+          &#9654; Play with Sound
+        </button>
+      </div>
+      <div id="loadingOverlay" class="stage-overlay">
+        <div style="font-size:14px;color:#E4E4E7;" id="loadingMsg">Loading episode stream...</div>
+      </div>
+      <div id="errorOverlay" class="stage-overlay">
+        <div style="font-size:15px;font-weight:600;color:#FDA4AF;" id="errorMsg">Stream unavailable</div>
+        <button id="btnRetryStream" type="button" class="btn btn-accent">Retry Stream</button>
+      </div>
+    </div>
+
+    <div class="player-bar">
+      <div class="bar-group">
+        <button id="btnPrevEp" type="button" class="btn">&larr; Prev</button>
+        <button id="btnNextEp" type="button" class="btn">Next &rarr;</button>
+        <button id="btnMute" type="button" class="btn">Sound: ON</button>
+      </div>
+      <div class="bar-group">
+        <div class="seg-group" id="modeGroup">
+          <button type="button" class="seg-btn active" data-mode="sub">SUB</button>
+          <button type="button" class="seg-btn" data-mode="dub">DUB</button>
+        </div>
+        <div class="seg-group" id="qualityGroup">
+          <button type="button" class="q-btn active" data-q="auto">Auto</button>
+          <button type="button" class="q-btn" data-q="360">360p</button>
+          <button type="button" class="q-btn" data-q="480">480p</button>
+          <button type="button" class="q-btn" data-q="720">720p</button>
+          <button type="button" class="q-btn" data-q="1080">1080p</button>
+        </div>
+        <button id="btnDataSaver" type="button" class="btn btn-accent">Low Data: ON</button>
+        <button id="btnCC" type="button" class="btn">CC: ON</button>
+        <select id="subLangSelect" class="sub-select" style="display:none;" aria-label="Subtitle language"></select>
+        <button id="btnSubSize" type="button" class="btn font-mono">MD</button>
+        <button id="btnFull" type="button" class="btn">Full</button>
+        <a id="btnSave" class="btn" download>Save</a>
+        <a id="btnVlc" class="btn" target="_blank" rel="noopener noreferrer">VLC</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    document.getElementById('yrNow').textContent = String(new Date().getFullYear());
+
+    const GENRES = ['All','Action','Adventure','Comedy','Drama','Fantasy','Horror','Mystery','Psychological','Romance','Sci-Fi','Seinen','Shounen','Slice of Life','Sports','Supernatural','Thriller'];
+    const LETTERS = ['ALL','#','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
+    const WATCHLIST_KEY = 'aeropahe_watchlist_v2';
+
+    const state = {
+      tab: 'home',
+      page: 1,
+      dirLetter: 'ALL',
+      dirGenre: 'All',
+      dirSort: 'Top',
+      selectedShowId: null,
+      detail: null,
+      detailMode: 'sub',
+      detailEpisodes: [],
+      detailSortDesc: false,
+      detailFilter: '',
+      watchlist: loadWatchlist(),
+      player: {
+        open: false,
+        showId: '',
+        showTitle: '',
+        episodes: [],
+        epNo: '',
+        mode: 'sub',
+        hasSub: true,
+        hasDub: false,
+        quality: 'auto',
+        dataSaver: true,
+        hls: null,
+        subtitles: [],
+        selectedSubIdx: 0,
+        ccEnabled: true,
+        subSize: 'md',
+        cues: [],
+      },
+    };
+
+    const appMain = document.getElementById('appMain');
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    const searchDD = document.getElementById('searchDropdown');
+
+    function loadWatchlist() {
+      try {
+        const raw = localStorage.getItem(WATCHLIST_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+    function saveWatchlist() {
+      try { localStorage.setItem(WATCHLIST_KEY, JSON.stringify(state.watchlist)); } catch {}
+    }
+    function isSafeImg(u) {
+      return typeof u === 'string' && (u.startsWith('https://') || u.startsWith('http://') || u.startsWith('/'));
+    }
+    function el(tag, attrs, children) {
+      const node = document.createElement(tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'class') node.className = v;
+          else if (k === 'text') node.textContent = v;
+          else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+          else if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+        }
+      }
+      if (children) {
+        for (const ch of (Array.isArray(children) ? children : [children])) {
+          if (ch == null) continue;
+          node.appendChild(typeof ch === 'string' ? document.createTextNode(ch) : ch);
+        }
+      }
+      return node;
+    }
+
+    async function apiJson(url) {
+      const r = await fetch(url);
+      const txt = await r.text();
+      let data;
+      try { data = JSON.parse(txt); } catch { throw new Error('Server returned invalid JSON (' + r.status + ')'); }
+      if (!r.ok) throw new Error((data && data.error) || ('HTTP ' + r.status));
+      return data;
+    }
+
+    function setActiveNav() {
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.classList.toggle('active', !state.selectedShowId && b.dataset.tab === state.tab);
+      });
+    }
+
+    function showLoading(msg) {
+      appMain.innerHTML = '';
+      appMain.appendChild(el('div', { class: 'state-box', text: msg || 'Loading anime catalog...' }));
+    }
+
+    function showError(msg, retryFn) {
+      appMain.innerHTML = '';
+      const box = el('div', { class: 'state-box err-box' }, [
+        el('div', { text: msg }),
+        retryFn ? el('div', { style: 'margin-top:14px;' }, [el('button', { type: 'button', class: 'btn btn-accent', text: 'Retry', onClick: retryFn })]) : null,
+      ]);
+      appMain.appendChild(box);
+    }
+
+    // --- Catalog Views ---
+    async function loadHome() {
+      state.selectedShowId = null;
+      setActiveNav();
+      showLoading('Loading Latest Releases...');
+      try {
+        const res = await apiJson('/api/recent?page=' + state.page + '&limit=18');
+        const items = res.data || [];
+        appMain.innerHTML = '';
+        appMain.appendChild(el('div', { class: 'section-head' }, [
+          el('div', null, [
+            el('h1', { class: 'section-title', text: 'Latest Releases' }),
+            el('div', { class: 'section-sub', text: 'Freshly aired anime episodes — click any title to watch with voice & subtitles' }),
+          ]),
+          el('div', { class: 'font-mono', style: 'font-size:12px;color:var(--muted);', text: 'Page ' + res.page + ' / ' + (res.total_pages || 1) }),
+        ]));
+        const grid = el('div', { class: 'grid-wide' });
+        for (const item of items) {
+          const imgUrl = isSafeImg(item.banner_url) ? item.banner_url : (isSafeImg(item.thumbnail_url) ? item.thumbnail_url : '');
+          const card = el('button', { type: 'button', class: 'wide-card', onClick: () => openAnimeDetail(item.id) }, [
+            el('div', { class: 'wide-media' }, [
+              imgUrl ? el('img', { src: imgUrl, alt: item.title, loading: 'lazy' }) : null,
+              el('div', { class: 'wide-grad' }),
+              el('div', { class: 'wide-overlay' }, [
+                el('div', { style: 'min-width:0;flex:1;' }, [
+                  el('div', { class: 'wide-title', text: item.title }),
+                  el('div', { class: 'wide-meta', text: 'SUB ' + (item.episodes_sub || 0) + (item.episodes_dub ? ' · DUB ' + item.episodes_dub : '') + (item.score ? ' · ★ ' + item.score : '') }),
+                ]),
+                el('span', { class: 'ep-tag', text: 'Ep ' + (item.latest_episode || item.episodes_sub || 1) }),
+              ]),
+            ]),
+          ]);
+          grid.appendChild(card);
+        }
+        appMain.appendChild(grid);
+        appMain.appendChild(renderPager(res.page, res.total_pages || 1, (p) => { state.page = p; loadHome(); }));
+      } catch (e) {
+        showError(e.message, loadHome);
+      }
+    }
+
+    async function loadDirectory() {
+      state.selectedShowId = null;
+      setActiveNav();
+      showLoading('Loading Anime A-Z Directory...');
+      try {
+        const qs = new URLSearchParams({
+          letter: state.dirLetter,
+          genre: state.dirGenre,
+          sort: state.dirSort,
+          page: String(state.page),
+          limit: '24',
+        });
+        const res = await apiJson('/api/directory?' + qs.toString());
+        appMain.innerHTML = '';
+        appMain.appendChild(el('div', { class: 'section-head' }, [
+          el('div', null, [
+            el('h1', { class: 'section-title', text: 'Anime Directory' }),
+            el('div', { class: 'section-sub', text: 'Browse by A-Z letter, genre, or rating' }),
+          ]),
+          el('div', { class: 'seg-group' }, [
+            el('button', { type: 'button', class: 'seg-btn' + (state.dirSort === 'Top' ? ' active' : ''), text: 'Top Rated', onClick: () => { state.dirSort = 'Top'; state.page = 1; loadDirectory(); } }),
+            el('button', { type: 'button', class: 'seg-btn' + (state.dirSort === 'Latest_Update' ? ' active' : ''), text: 'Latest', onClick: () => { state.dirSort = 'Latest_Update'; state.page = 1; loadDirectory(); } }),
+          ]),
+        ]));
+
+        const filters = el('div', { class: 'filter-bar' });
+        const letterRow = el('div', { class: 'letter-row' });
+        for (const l of LETTERS) {
+          letterRow.appendChild(el('button', {
+            type: 'button',
+            class: 'chip-btn' + (state.dirLetter === l ? ' active' : ''),
+            text: l,
+            onClick: () => { state.dirLetter = l; state.page = 1; loadDirectory(); },
+          }));
+        }
+        const genreRow = el('div', { class: 'genre-row' });
+        for (const g of GENRES) {
+          genreRow.appendChild(el('button', {
+            type: 'button',
+            class: 'chip-btn' + (state.dirGenre === g ? ' active' : ''),
+            text: g,
+            onClick: () => { state.dirGenre = g; state.page = 1; loadDirectory(); },
+          }));
+        }
+        filters.appendChild(letterRow);
+        filters.appendChild(genreRow);
+        appMain.appendChild(filters);
+
+        appMain.appendChild(renderPosterGrid(res.data || []));
+        appMain.appendChild(renderPager(res.page, res.total_pages || 1, (p) => { state.page = p; loadDirectory(); }));
+      } catch (e) {
+        showError(e.message, loadDirectory);
+      }
+    }
+
+    async function loadTop() {
+      state.selectedShowId = null;
+      setActiveNav();
+      showLoading('Loading Top Rated Anime...');
+      try {
+        const res = await apiJson('/api/top?page=' + state.page + '&limit=24');
+        appMain.innerHTML = '';
+        appMain.appendChild(el('div', { class: 'section-head' }, [
+          el('div', null, [
+            el('h1', { class: 'section-title', text: 'Top Rated Anime' }),
+            el('div', { class: 'section-sub', text: 'Highest-rated series with full SUB & DUB episodes' }),
+          ]),
+        ]));
+        appMain.appendChild(renderPosterGrid(res.data || []));
+        appMain.appendChild(renderPager(res.page, res.total_pages || 1, (p) => { state.page = p; loadTop(); }));
+      } catch (e) {
+        showError(e.message, loadTop);
+      }
+    }
+
+    function loadWatchlistView() {
+      state.selectedShowId = null;
+      setActiveNav();
+      appMain.innerHTML = '';
+      appMain.appendChild(el('div', { class: 'section-head' }, [
+        el('div', null, [
+          el('h1', { class: 'section-title', text: 'Your Watchlist' }),
+          el('div', { class: 'section-sub', text: state.watchlist.length + ' saved titles on this device' }),
+        ]),
+      ]));
+      if (!state.watchlist.length) {
+        appMain.appendChild(el('div', { class: 'state-box', text: 'Your watchlist is empty. Open any anime and tap "+ Watchlist" to save it here.' }));
+        return;
+      }
+      appMain.appendChild(renderPosterGrid(state.watchlist));
+    }
+
+    function renderPosterGrid(items) {
+      if (!items.length) return el('div', { class: 'state-box', text: 'No anime found matching these filters.' });
+      const grid = el('div', { class: 'grid-poster' });
+      for (const item of items) {
+        const img = isSafeImg(item.thumbnail_url) ? item.thumbnail_url : '';
+        grid.appendChild(el('button', { type: 'button', class: 'poster-card', onClick: () => openAnimeDetail(item.id) }, [
+          el('div', { class: 'poster-media' }, [
+            img ? el('img', { src: img, alt: item.title, loading: 'lazy' }) : null,
+            item.score ? el('span', { class: 'poster-score', text: '★ ' + item.score }) : null,
+          ]),
+          el('div', { class: 'poster-body' }, [
+            el('div', { class: 'poster-title', text: item.title }),
+            el('div', { class: 'poster-meta', text: 'SUB ' + (item.episodes_sub || 0) + (item.episodes_dub ? ' · DUB ' + item.episodes_dub : '') }),
+          ]),
+        ]));
+      }
+      return grid;
+    }
+
+    function renderPager(cur, total, onPage) {
+      return el('div', { class: 'pager' }, [
+        el('button', { type: 'button', class: 'btn', text: '← Previous', disabled: cur <= 1 ? 'true' : null, onClick: () => { window.scrollTo(0, 0); onPage(cur - 1); } }),
+        el('span', { class: 'font-mono', style: 'font-size:13px;color:var(--muted);', text: 'Page ' + cur + ' of ' + total }),
+        el('button', { type: 'button', class: 'btn', text: 'Next →', disabled: cur >= total ? 'true' : null, onClick: () => { window.scrollTo(0, 0); onPage(cur + 1); } }),
+      ]);
+    }
+
+    // --- Anime Detail View ---
+    async function openAnimeDetail(id) {
+      state.selectedShowId = id;
+      state.detailFilter = '';
+      setActiveNav();
+      searchDD.classList.remove('open');
+      showLoading('Loading anime details & episodes...');
+      try {
+        const detail = await apiJson('/api/anime/' + encodeURIComponent(id));
+        state.detail = detail;
+        state.detailMode = (detail.episodes_sub || 0) > 0 ? 'sub' : 'dub';
+        const epRes = await apiJson('/api/episodes/' + encodeURIComponent(id) + '?mode=' + state.detailMode);
+        state.detailEpisodes = epRes.episodes || [];
+        renderDetail();
+      } catch (e) {
+        showError(e.message, () => openAnimeDetail(id));
+      }
+    }
+
+    async function switchDetailMode(mode) {
+      if (!state.detail || state.detailMode === mode) return;
+      state.detailMode = mode;
+      try {
+        const epRes = await apiJson('/api/episodes/' + encodeURIComponent(state.detail.id) + '?mode=' + mode);
+        state.detailEpisodes = epRes.episodes || [];
+        renderDetail();
+      } catch {}
+    }
+
+    function toggleWatchlist(d) {
+      const idx = state.watchlist.findIndex((w) => w.id === d.id);
+      if (idx >= 0) state.watchlist.splice(idx, 1);
+      else state.watchlist.unshift({ id: d.id, title: d.title, thumbnail_url: d.thumbnail_url, episodes_sub: d.episodes_sub, episodes_dub: d.episodes_dub });
+      saveWatchlist();
+      renderDetail();
+    }
+
+    function renderDetail() {
+      const d = state.detail;
+      if (!d) return;
+      appMain.innerHTML = '';
+      appMain.appendChild(el('div', { style: 'margin-bottom:14px;' }, [
+        el('button', { type: 'button', class: 'btn', text: '← Back to Catalog', onClick: () => switchTab(state.tab) }),
+      ]));
+
+      const inList = state.watchlist.some((w) => w.id === d.id);
+      const banner = isSafeImg(d.banner_url) ? d.banner_url : (isSafeImg(d.thumbnail_url) ? d.thumbnail_url : '');
+      const poster = isSafeImg(d.thumbnail_url) ? d.thumbnail_url : '';
+
+      const facts = [];
+      if (d.score) facts.push('★ ' + d.score);
+      if (d.status) facts.push(d.status);
+      if (d.type) facts.push(d.type);
+      if (d.season && d.season.year) facts.push((d.season.quarter ? d.season.quarter + ' ' : '') + d.season.year);
+      if (d.duration_min) facts.push(d.duration_min + ' min/ep');
+      if (Array.isArray(d.studios) && d.studios.length) facts.push(d.studios.slice(0, 2).join(', '));
+
+      const hero = el('section', { class: 'detail-hero' }, [
+        banner ? el('img', { class: 'detail-banner', src: banner, alt: '' }) : null,
+        el('div', { class: 'detail-banner-grad' }),
+        el('div', { class: 'detail-content' }, [
+          poster ? el('img', { class: 'detail-poster', src: poster, alt: d.title }) : null,
+          el('div', { class: 'detail-info' }, [
+            el('h1', { class: 'detail-title', text: d.title }),
+            d.native_title ? el('div', { class: 'detail-native', text: d.native_title }) : null,
+            facts.length ? el('div', { class: 'detail-facts', text: facts.join(' · ') }) : null,
+            Array.isArray(d.genres) && d.genres.length
+              ? el('div', { style: 'margin-top:8px;font-size:12px;color:var(--muted);', text: d.genres.join(' / ') })
+              : null,
+            d.synopsis ? el('p', { class: 'detail-synopsis', text: d.synopsis.replace(/<[^>]*>/g, '') }) : null,
+            el('div', { class: 'detail-actions' }, [
+              state.detailEpisodes.length
+                ? el('button', { type: 'button', class: 'btn btn-accent', text: '▶ Watch Episode ' + state.detailEpisodes[0], onClick: () => openPlayer(state.detailEpisodes[0]) })
+                : null,
+              el('button', { type: 'button', class: 'btn', text: inList ? '✓ In Watchlist' : '+ Watchlist', onClick: () => toggleWatchlist(d) }),
+            ]),
+          ]),
+        ]),
+      ]);
+      appMain.appendChild(hero);
+
+      // Episode Toolbar + Grid
+      const toolbar = el('div', { class: 'ep-toolbar' }, [
+        el('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;' }, [
+          el('h2', { class: 'section-title', style: 'font-size:18px;', text: 'Episodes (' + state.detailEpisodes.length + ')' }),
+          el('div', { class: 'seg-group' }, [
+            el('button', { type: 'button', class: 'seg-btn' + (state.detailMode === 'sub' ? ' active' : ''), disabled: !d.episodes_sub ? 'true' : null, text: 'SUB (' + (d.episodes_sub || 0) + ')', onClick: () => switchDetailMode('sub') }),
+            el('button', { type: 'button', class: 'seg-btn' + (state.detailMode === 'dub' ? ' active' : ''), disabled: !d.episodes_dub ? 'true' : null, text: 'DUB (' + (d.episodes_dub || 0) + ')', onClick: () => switchDetailMode('dub') }),
+          ]),
+        ]),
+        el('div', { style: 'display:flex;align-items:center;gap:8px;' }, [
+          el('input', {
+            class: 'search-input',
+            style: 'width:130px;height:34px;',
+            placeholder: 'Filter ep #...',
+            value: state.detailFilter,
+            onInput: (ev) => { state.detailFilter = ev.target.value; renderEpisodeGrid(); },
+          }),
+          el('button', {
+            type: 'button',
+            class: 'btn',
+            style: 'height:34px;',
+            text: state.detailSortDesc ? 'Newest First' : 'Oldest First',
+            onClick: () => { state.detailSortDesc = !state.detailSortDesc; renderDetail(); },
+          }),
+        ]),
+      ]);
+      appMain.appendChild(toolbar);
+      const gridWrap = el('div', { id: 'epGridWrap' });
+      appMain.appendChild(gridWrap);
+      renderEpisodeGrid();
+    }
+
+    function renderEpisodeGrid() {
+      const wrap = document.getElementById('epGridWrap');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      let eps = state.detailEpisodes.slice();
+      if (state.detailSortDesc) eps.reverse();
+      if (state.detailFilter.trim()) {
+        const f = state.detailFilter.trim();
+        eps = eps.filter((e) => String(e).includes(f));
+      }
+      if (!eps.length) {
+        wrap.appendChild(el('div', { class: 'state-box', text: 'No episodes available for this selection.' }));
+        return;
+      }
+      const grid = el('div', { class: 'ep-grid' });
+      for (const ep of eps) {
+        grid.appendChild(el('button', { type: 'button', class: 'ep-btn', text: 'Ep ' + ep, onClick: () => openPlayer(ep) }));
+      }
+      wrap.appendChild(grid);
+    }
+
+    // --- Instant Live Search ---
+    let searchTimer = null;
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim();
+      searchClear.classList.toggle('show', Boolean(q));
+      clearTimeout(searchTimer);
+      if (q.length < 2) { searchDD.classList.remove('open'); return; }
+      searchTimer = setTimeout(async () => {
+        try {
+          const res = await apiJson('/api/search?q=' + encodeURIComponent(q));
+          const list = (res.data || []).slice(0, 10);
+          searchDD.innerHTML = '';
+          if (!list.length) {
+            searchDD.appendChild(el('div', { style: 'padding:14px;font-size:13px;color:var(--muted);', text: 'No anime found for "' + q + '"' }));
+          } else {
+            for (const item of list) {
+              const img = isSafeImg(item.thumbnail_url) ? item.thumbnail_url : '';
+              searchDD.appendChild(el('button', { type: 'button', class: 'dd-item', onClick: () => openAnimeDetail(item.id) }, [
+                img ? el('img', { class: 'dd-thumb', src: img, alt: '' }) : el('div', { class: 'dd-thumb' }),
+                el('div', { style: 'min-width:0;' }, [
+                  el('div', { class: 'dd-title', text: item.title }),
+                  el('div', { class: 'dd-meta', text: 'SUB ' + (item.episodes_sub || 0) + (item.episodes_dub ? ' · DUB ' + item.episodes_dub : '') + (item.score ? ' · ★ ' + item.score : '') }),
+                ]),
+              ]));
+            }
+          }
+          searchDD.classList.add('open');
+        } catch {}
+      }, 260);
+    });
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      searchClear.classList.remove('show');
+      searchDD.classList.remove('open');
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-wrap')) searchDD.classList.remove('open');
+    });
+
+    // --- Cinema Player + WebVTT Subtitles + Low Data HLS ---
+    const modal = document.getElementById('playerModal');
+    const stage = document.getElementById('playerStage');
+    const video = document.getElementById('videoEl');
+    const subOverlay = document.getElementById('subOverlay');
+    const subBox = document.getElementById('subBox');
+    const playSoundOverlay = document.getElementById('playSoundOverlay');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const loadingMsg = document.getElementById('loadingMsg');
+    const errorOverlay = document.getElementById('errorOverlay');
+    const errorMsg = document.getElementById('errorMsg');
+    const subLangSelect = document.getElementById('subLangSelect');
+
+    function parseTs(ts) {
+      const p = ts.trim().replace(',', '.').split(':').map(Number);
+      if (p.some(isNaN)) return 0;
+      if (p.length === 3) return p[0] * 3600 + p[1] * 60 + p[2];
+      if (p.length === 2) return p[0] * 60 + p[1];
+      return p[0] || 0;
+    }
+    function parseVtt(txt) {
+      const blocks = txt.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split(/\n{2,}/);
+      const cues = [];
+      for (const b of blocks) {
+        const lines = b.split('\n').map((l) => l.trim()).filter(Boolean);
+        const ai = lines.findIndex((l) => l.includes('-->'));
+        if (ai < 0) continue;
+        const parts = lines[ai].split('-->');
+        const start = parseTs(parts[0] || '');
+        const end = parseTs((parts[1] || '').trim().split(/\s+/)[0] || '');
+        if (end <= start) continue;
+        const textLines = lines.slice(ai + 1).map((l) =>
+          l.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim()
+        ).filter(Boolean);
+        if (textLines.length) cues.push({ start, end, lines: textLines });
+      }
+      return cues;
+    }
+
+    async function loadSelectedSubtitle() {
+      const p = state.player;
+      p.cues = [];
+      subOverlay.classList.remove('visible');
+      const sub = p.subtitles[p.selectedSubIdx];
+      if (!sub || !sub.proxy_url) return;
+      try {
+        const r = await fetch(sub.proxy_url);
+        if (r.ok) p.cues = parseVtt(await r.text());
+      } catch {}
+    }
+
+    video.addEventListener('timeupdate', () => {
+      const p = state.player;
+      const inNativeVidFs = document.fullscreenElement === video;
+      if (!p.ccEnabled || inNativeVidFs || !p.cues.length) {
+        subOverlay.classList.remove('visible');
+        return;
+      }
+      const t = video.currentTime;
+      const active = p.cues.filter((c) => t >= c.start && t <= c.end);
+      const lines = active.flatMap((c) => c.lines);
+      if (!lines.length) {
+        subOverlay.classList.remove('visible');
+        return;
+      }
+      subBox.innerHTML = '';
+      for (const ln of lines) subBox.appendChild(el('div', { text: ln }));
+      subOverlay.classList.add('visible');
+    });
+
+    video.addEventListener('playing', () => {
+      loadingOverlay.classList.remove('show');
+      playSoundOverlay.classList.remove('show');
+    });
+    video.addEventListener('volumechange', syncPlayerControls);
+
+    function syncPlayerControls() {
+      const p = state.player;
+      const idx = p.episodes.indexOf(p.epNo);
+      document.getElementById('btnPrevEp').disabled = idx <= 0;
+      document.getElementById('btnNextEp').disabled = idx < 0 || idx >= p.episodes.length - 1;
+      document.getElementById('btnMute').textContent = (video.muted || video.volume === 0) ? 'Muted' : 'Sound: ON';
+      document.querySelectorAll('#modeGroup .seg-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mode === p.mode);
+        b.disabled = b.dataset.mode === 'sub' ? !p.hasSub : !p.hasDub;
+      });
+      document.querySelectorAll('#qualityGroup .q-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.q === p.quality);
+      });
+      const dsBtn = document.getElementById('btnDataSaver');
+      dsBtn.textContent = 'Low Data: ' + (p.dataSaver ? 'ON' : 'OFF');
+      dsBtn.classList.toggle('btn-accent', p.dataSaver);
+      const ccBtn = document.getElementById('btnCC');
+      if (p.subtitles.length) {
+        ccBtn.textContent = 'CC: ' + (p.ccEnabled ? 'ON' : 'OFF');
+        ccBtn.disabled = false;
+      } else {
+        ccBtn.textContent = p.mode === 'dub' ? 'Dub Audio' : 'Hardsub';
+        ccBtn.disabled = true;
+      }
+      subLangSelect.style.display = (p.subtitles.length > 1 && p.ccEnabled) ? 'inline-block' : 'none';
+      document.getElementById('btnSubSize').textContent = p.subSize.toUpperCase();
+      subBox.className = 'sub-box ' + p.subSize;
+    }
+
+    function destroyHls() {
+      if (state.player.hls) {
+        state.player.hls.destroy();
+        state.player.hls = null;
+      }
+      video.pause();
+      video.removeAttribute('src');
+      video.querySelectorAll('track').forEach((t) => t.remove());
+      video.load();
+    }
+
+    async function loadEpisodeStream() {
+      const p = state.player;
+      destroyHls();
+      p.subtitles = [];
+      p.cues = [];
+      subOverlay.classList.remove('visible');
+      playSoundOverlay.classList.remove('show');
+      errorOverlay.classList.remove('show');
+      const effQ = (p.quality === 'auto' && p.dataSaver) ? '480' : p.quality;
+      loadingMsg.textContent = 'Loading Episode ' + p.epNo + ' (' + p.mode.toUpperCase() + ' · ' + (effQ === 'auto' ? 'Auto' : effQ + 'p') + ')...';
+      loadingOverlay.classList.add('show');
+      document.getElementById('playerMeta').textContent = 'Episode ' + p.epNo + ' · ' + (p.mode === 'dub' ? 'English Dub Voice' : 'Japanese Voice + Subtitles');
+      document.getElementById('playerTitle').textContent = p.showTitle;
+      syncPlayerControls();
+
+      try {
+        const meta = await apiJson('/api/episode-url?show_id=' + encodeURIComponent(p.showId) + '&ep_no=' + encodeURIComponent(p.epNo) + '&mode=' + p.mode + '&quality=' + encodeURIComponent(effQ));
+        p.subtitles = meta.subtitles || [];
+        const defIdx = p.subtitles.findIndex((s) => s.is_default);
+        p.selectedSubIdx = defIdx >= 0 ? defIdx : 0;
+
+        subLangSelect.innerHTML = '';
+        p.subtitles.forEach((s, idx) => {
+          const opt = el('option', { value: idx, text: s.label || s.lang || 'English' });
+          if (idx === p.selectedSubIdx) opt.selected = true;
+          subLangSelect.appendChild(opt);
+          const tr = document.createElement('track');
+          tr.kind = 'subtitles';
+          tr.srclang = s.lang || 'en';
+          tr.label = s.label || 'English';
+          tr.src = s.proxy_url;
+          if (idx === p.selectedSubIdx) tr.default = true;
+          video.appendChild(tr);
+        });
+        loadSelectedSubtitle();
+
+        const resStr = meta.resolution ? ' · ' + meta.resolution : '';
+        document.getElementById('playerMeta').textContent = 'Episode ' + p.epNo + ' · ' + (p.mode === 'dub' ? 'English Dub' : 'Japanese Sub') + resStr;
+        document.getElementById('btnVlc').href = meta.play_url;
+        document.getElementById('btnSave').href = '/api/download?show_id=' + encodeURIComponent(p.showId) + '&ep_no=' + encodeURIComponent(p.epNo) + '&mode=' + p.mode + '&quality=' + encodeURIComponent(effQ);
+
+        video.muted = false;
+        video.volume = 1.0;
+
+        const tryPlay = () => {
+          video.muted = false;
+          video.volume = 1.0;
+          const pr = video.play();
+          if (pr && typeof pr.catch === 'function') {
+            pr.catch(() => { playSoundOverlay.classList.add('show'); });
+          }
+        };
+
+        if (meta.is_hls && window.Hls && window.Hls.isSupported()) {
+          const hls = new window.Hls({
+            enableWorker: true,
+            capLevelToPlayerSize: true,
+            startLevel: p.dataSaver ? 0 : -1,
+            maxBufferLength: p.dataSaver ? 8 : 14,
+            maxMaxBufferLength: p.dataSaver ? 14 : 24,
+            maxBufferSize: (p.dataSaver ? 8 : 15) * 1000 * 1000,
+            backBufferLength: 10,
+          });
+          hls.loadSource(meta.play_url);
+          hls.attachMedia(video);
+          hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+            loadingOverlay.classList.remove('show');
+            tryPlay();
+          });
+          hls.on(window.Hls.Events.ERROR, (_e, data) => {
+            if (!data.fatal) return;
+            if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+            else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+            else {
+              loadingOverlay.classList.remove('show');
+              errorMsg.textContent = 'Stream decode error. Try switching to 360p or 720p.';
+              errorOverlay.classList.add('show');
+            }
+          });
+          p.hls = hls;
+        } else {
+          video.src = meta.play_url;
+          video.load();
+          loadingOverlay.classList.remove('show');
+          tryPlay();
+        }
+        syncPlayerControls();
+      } catch (e) {
+        loadingOverlay.classList.remove('show');
+        errorMsg.textContent = e.message || 'Unable to resolve episode stream.';
+        errorOverlay.classList.add('show');
+      }
+    }
+
+    function openPlayer(epNo) {
+      if (!state.detail) return;
+      state.player.open = true;
+      state.player.showId = state.detail.id;
+      state.player.showTitle = state.detail.title;
+      state.player.episodes = state.detailEpisodes.slice();
+      state.player.epNo = String(epNo);
+      state.player.mode = state.detailMode;
+      state.player.hasSub = (state.detail.episodes_sub || 0) > 0;
+      state.player.hasDub = (state.detail.episodes_dub || 0) > 0;
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      loadEpisodeStream();
+    }
+
+    function closePlayer() {
+      state.player.open = false;
+      destroyHls();
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Player Event Bindings
+    document.getElementById('btnClosePlayer').addEventListener('click', closePlayer);
+    document.getElementById('btnRetryStream').addEventListener('click', loadEpisodeStream);
+    document.getElementById('btnPlayWithSound').addEventListener('click', () => {
+      video.muted = false; video.volume = 1.0;
+      playSoundOverlay.classList.remove('show');
+      video.play().catch(() => {});
+      syncPlayerControls();
+    });
+    document.getElementById('btnMute').addEventListener('click', () => {
+      video.muted = !video.muted;
+      if (!video.muted && video.volume === 0) video.volume = 1.0;
+      syncPlayerControls();
+    });
+    document.getElementById('btnPrevEp').addEventListener('click', () => {
+      const i = state.player.episodes.indexOf(state.player.epNo);
+      if (i > 0) { state.player.epNo = state.player.episodes[i - 1]; loadEpisodeStream(); }
+    });
+    document.getElementById('btnNextEp').addEventListener('click', () => {
+      const i = state.player.episodes.indexOf(state.player.epNo);
+      if (i >= 0 && i < state.player.episodes.length - 1) { state.player.epNo = state.player.episodes[i + 1]; loadEpisodeStream(); }
+    });
+    document.querySelectorAll('#modeGroup .seg-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.player.mode = b.dataset.mode;
+        loadEpisodeStream();
+      });
+    });
+    document.querySelectorAll('#qualityGroup .q-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.player.quality = b.dataset.q;
+        if (b.dataset.q !== 'auto') state.player.dataSaver = false;
+        loadEpisodeStream();
+      });
+    });
+    document.getElementById('btnDataSaver').addEventListener('click', () => {
+      state.player.dataSaver = !state.player.dataSaver;
+      if (state.player.dataSaver) state.player.quality = 'auto';
+      loadEpisodeStream();
+    });
+    document.getElementById('btnCC').addEventListener('click', () => {
+      state.player.ccEnabled = !state.player.ccEnabled;
+      if (!state.player.ccEnabled) subOverlay.classList.remove('visible');
+      syncPlayerControls();
+    });
+    subLangSelect.addEventListener('change', () => {
+      state.player.selectedSubIdx = Number(subLangSelect.value) || 0;
+      loadSelectedSubtitle();
+    });
+    document.getElementById('btnSubSize').addEventListener('click', () => {
+      const cur = state.player.subSize;
+      state.player.subSize = cur === 'sm' ? 'md' : cur === 'md' ? 'lg' : 'sm';
+      syncPlayerControls();
+    });
+    document.getElementById('btnFull').addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.player.open) closePlayer();
+    });
+
+    // Navigation Tabs
+    function switchTab(tab) {
+      state.tab = tab;
+      state.page = 1;
+      state.selectedShowId = null;
+      if (tab === 'home') loadHome();
+      else if (tab === 'directory') loadDirectory();
+      else if (tab === 'top') loadTop();
+      else if (tab === 'watchlist') loadWatchlistView();
+    }
+    document.getElementById('btnHomeLogo').addEventListener('click', () => switchTab('home'));
+    document.querySelectorAll('.nav-btn, .nav-link-foot').forEach((b) => {
+      b.addEventListener('click', () => { window.scrollTo(0, 0); switchTab(b.dataset.tab); });
+    });
+
+    loadHome();
+  })();
+  </script>
+</body>
+</html>
