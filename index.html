@@ -1,0 +1,2814 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>aero pahe — Watch Anime Online · Developed by ANUJ</title>
+  <meta name="description" content="aero pahe — Fast, low-data anime streaming with Japanese voice, English dubs, synchronized subtitles, and 360p-1080p quality control. Developed by ANUJ." />
+  <meta name="theme-color" content="#000000" />
+  <script nomodule>window.location.replace('/lite');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Roboto+Condensed:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.4.12/hls.min.js"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #141414;
+      --surface-2: #1a1a1a;
+      --border: #27272a;
+      --accent: #D5015B;
+      --accent-hover: #b8014e;
+      --text: #F4F4F5;
+      --muted: #A1A1AA;
+      --dim: #71717A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #000000;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    body { display: flex; flex-direction: column; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .container { width: 100%; max-width: 1024px; margin: 0 auto; padding: 0 16px; }
+    @media (min-width: 640px) { .container { padding: 0 24px; } }
+
+    /* Pure Black Header (Exact current AeroPahe UI) */
+    .topbar { position: relative; z-index: 40; background: #000000; }
+    .topbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 24px; height: 54px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 32px; }
+    .brand {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 26px; line-height: 1; letter-spacing: -0.03em; color: #ffffff;
+      white-space: nowrap; flex-shrink: 0; transition: opacity 0.15s;
+    }
+    .brand:hover { opacity: 0.9; }
+    .brand-light { font-weight: 300; }
+    .brand-bold { font-weight: 700; color: #D5015B; }
+    .nav-desktop { display: none; align-items: center; gap: 24px; font-size: 15px; }
+    @media (min-width: 768px) { .nav-desktop { display: flex; } }
+    .nav-link {
+      text-transform: lowercase; color: #d4d4d8; transition: color 0.15s;
+      white-space: nowrap;
+    }
+    .nav-link:hover, .nav-link.active { color: #ffffff; }
+    .nav-link.active { font-weight: 500; }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .search-desktop { position: relative; display: none; width: 256px; }
+    @media (min-width: 768px) { .search-desktop { display: block; } }
+    @media (min-width: 1024px) { .search-desktop { width: 320px; } }
+    .search-icon {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; color: #71717a; pointer-events: none;
+    }
+    .search-input {
+      width: 100%; height: 36px; border-radius: 2px;
+      border: 2px solid transparent; background: #eef1f5;
+      padding: 0 32px 0 36px; font-size: 14px; color: #111111; outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .search-input::placeholder { color: #71717a; }
+    .search-input:focus { border-color: #D5015B; background: #ffffff; }
+    .search-clear {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 24px; height: 24px; display: none; align-items: center; justify-content: center;
+      color: #71717a; font-size: 18px; line-height: 1;
+    }
+    .search-clear:hover { color: #18181b; }
+    .search-clear.show { display: flex; }
+
+    .menu-btn {
+      display: flex; width: 40px; height: 40px; align-items: center; justify-content: center;
+      color: #a1a1aa; transition: color 0.15s;
+    }
+    .menu-btn:hover { color: #ffffff; }
+    @media (min-width: 768px) { .menu-btn { display: none; } }
+
+    .mobile-drawer {
+      display: none; background: #000000; padding: 4px 16px 16px;
+    }
+    .mobile-drawer.open { display: block; }
+    @media (min-width: 768px) { .mobile-drawer.open { display: none; } }
+    .mobile-nav { display: flex; flex-direction: column; gap: 12px; padding-left: 8px; font-size: 15px; }
+    .mobile-nav .nav-link { width: fit-content; padding: 4px 0; text-align: left; }
+    .mobile-search { position: relative; margin-top: 14px; }
+    .mobile-search .search-input { height: 42px; font-size: 15px; padding-left: 40px; }
+
+    /* Live Search Dropdown */
+    .search-dd {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 60;
+      overflow: hidden; border-radius: 8px; border: 1px solid rgba(39,39,42,0.9);
+      background: #121212; box-shadow: 0 20px 50px rgba(0,0,0,0.95);
+      display: none;
+    }
+    .search-dd.open { display: block; }
+    .search-dd-scroll { max-height: 70vh; overflow-y: auto; padding: 4px 0; }
+    .dd-item {
+      display: flex; align-items: center; gap: 14px; width: 100%;
+      padding: 10px 14px; text-align: left; transition: background 0.12s;
+    }
+    .dd-item:hover { background: #1e1e22; }
+    .dd-thumb {
+      width: 52px; height: 68px; border-radius: 4px; object-fit: cover;
+      background: #18181b; flex-shrink: 0;
+    }
+    .dd-title {
+      font-size: 15px; font-weight: 700; color: #ffffff; line-height: 1.3;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dd-meta {
+      margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      font-size: 13px; color: #a1a1aa; font-variant-numeric: tabular-nums;
+    }
+    .dd-star { color: #fbbf24; }
+    .dd-score { font-weight: 600; color: #ffffff; }
+    .dd-all {
+      width: 100%; border-top: 1px solid rgba(39,39,42,0.8); background: #0c0c0e;
+      padding: 10px 16px; text-align: center; font-size: 12px; font-weight: 500;
+      color: #d4d4d8; transition: color 0.15s;
+    }
+    .dd-all:hover { color: #ff4d94; }
+    .dd-status { padding: 14px 16px; font-size: 14px; color: #a1a1aa; display: flex; align-items: center; gap: 8px; }
+
+    /* Solid Crimson Notice Ribbon */
+    .notice-bar { position: relative; background: #D5015B; color: #ffffff; }
+    .notice-inner {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      padding-top: 10px; padding-bottom: 10px; font-size: 13.5px; line-height: 1.4;
+    }
+    @media (min-width: 640px) { .notice-inner { align-items: center; } }
+    .notice-link { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+    .notice-link:hover { opacity: 0.9; }
+    .notice-close {
+      width: 24px; height: 24px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.85); font-size: 18px; line-height: 1;
+    }
+    .notice-close:hover { color: #ffffff; }
+
+    /* Main Content */
+    main { flex: 1; }
+    .page-wrap { padding-top: 20px; padding-bottom: 40px; }
+    .page-h1 {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 30px; font-weight: 300; letter-spacing: -0.02em; color: #ffffff;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 640px) { .page-h1 { font-size: 34px; } }
+
+    /* 16:9 Sharp Latest Releases & Episode Cards */
+    .grid-wide {
+      display: grid; gap: 14px;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+    @media (min-width: 640px) { .grid-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .grid-wide { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .wide-card {
+      position: relative; display: block; width: 100%; aspect-ratio: 16 / 9;
+      overflow: hidden; border-radius: 0; background: #09090b; text-align: left;
+    }
+    .wide-card:focus-visible { outline: 2px solid #D5015B; outline-offset: 2px; }
+    .wide-card.last-watched { box-shadow: 0 0 0 2px #D5015B; }
+    .wide-card img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.2s ease;
+    }
+    .wide-card img.poster-crop { object-position: center 22%; }
+    .wide-card:hover img { transform: scale(1.03); }
+    .wide-fallback { width: 100%; height: 100%; background: linear-gradient(135deg, #1b1b22, #0a0a0d); }
+    .wide-grad {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.14) 48%, rgba(0,0,0,0) 100%);
+    }
+    .wide-overlay {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 32px 14px 10px;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    }
+    .wide-title {
+      min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 15px; font-weight: 400; line-height: 1.25; color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.95);
+    }
+    @media (min-width: 640px) { .wide-title { font-size: 15.5px; } }
+    .wide-ep {
+      flex-shrink: 0; font-size: 21px; font-weight: 400; line-height: 1;
+      font-variant-numeric: tabular-nums; color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.95);
+    }
+    .ep-new-badge {
+      position: absolute; left: 0; top: 8px; background: #D5015B; color: #ffffff;
+      padding: 2px 8px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+    .ep-dur-badge {
+      border-radius: 2px; background: rgba(0,0,0,0.65); padding: 2px 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      font-variant-numeric: tabular-nums; color: rgba(255,255,255,0.95);
+    }
+
+    /* Joined Dark Pagination (Exact animepahe.pw) */
+    .pager-nav { margin-top: 28px; display: flex; align-items: center; justify-content: center; }
+    .pager-box {
+      display: inline-flex; overflow: hidden; border-radius: 2px; background: #161616;
+    }
+    .pager-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 40px; min-width: 40px; padding: 0 12px;
+      font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums;
+      color: #D5015B; border-right: 1px solid rgba(0,0,0,0.75); transition: background 0.14s;
+    }
+    .pager-btn:last-child { border-right: none; }
+    .pager-btn:hover:not(:disabled) { background: #222222; }
+    .pager-btn.active { background: #D5015B; color: #ffffff; }
+    .pager-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .pager-sm .pager-btn { height: 36px; min-width: 36px; padding: 0 10px; }
+
+    /* Directory Controls, A-Z List & Poster Grid */
+    .dir-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .dir-head .page-h1 { margin-bottom: 0; }
+    .dir-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .toggle-group {
+      display: inline-flex; align-items: center; border-radius: 2px;
+      border: 1px solid #27272a; background: #141414; padding: 2px;
+    }
+    .toggle-btn {
+      height: 28px; padding: 0 11px; border-radius: 2px; font-size: 12px; font-weight: 500;
+      color: #a1a1aa; transition: background 0.14s, color 0.14s; white-space: nowrap;
+    }
+    .toggle-btn:hover { color: #ffffff; }
+    .toggle-btn.active { background: #D5015B; color: #ffffff; }
+
+    .az-strip {
+      display: flex; flex-wrap: wrap; gap: 4px;
+      border-bottom: 1px solid rgba(39,39,42,0.9); padding-bottom: 12px; margin-bottom: 14px;
+    }
+    .az-btn {
+      height: 32px; min-width: 30px; border-radius: 2px; padding: 0 8px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600;
+      color: #a1a1aa; transition: background 0.14s, color 0.14s;
+    }
+    .az-btn:hover { background: #18181b; color: #ffffff; }
+    .az-btn.active { background: #D5015B; color: #ffffff; }
+
+    .genre-strip {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      border-bottom: 1px solid #18181b; padding-bottom: 16px; margin-bottom: 20px;
+    }
+    .genre-tag {
+      border-radius: 2px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+      background: #1f1f1f; color: #D5015B; transition: background 0.14s, color 0.14s;
+    }
+    .genre-tag:hover { background: #2a2a2a; }
+    .genre-tag.active { background: #D5015B; color: #ffffff; }
+
+    .az-list { display: grid; grid-template-columns: 1fr; gap: 4px 40px; }
+    @media (min-width: 768px) { .az-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .az-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid rgba(24,24,27,0.9); padding: 10px 0; text-align: left;
+      transition: border-color 0.14s;
+    }
+    .az-row:hover { border-color: #3f3f46; }
+    .az-row-title {
+      min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 14.5px; color: #f4f4f5; transition: color 0.14s;
+    }
+    .az-row:hover .az-row-title { color: #D5015B; }
+    .az-row-meta {
+      flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+      color: #71717a; font-variant-numeric: tabular-nums;
+    }
+
+    /* Sharp Poster Grid (Directory Posters & Top Anime) */
+    .grid-poster {
+      display: grid; gap: 24px 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (min-width: 640px) { .grid-poster { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 768px) { .grid-poster { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .grid-poster { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    .poster-card { display: flex; flex-direction: column; text-align: left; width: 100%; }
+    .poster-img-wrap { width: 100%; aspect-ratio: 2 / 3; overflow: hidden; background: #141414; }
+    .poster-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s; }
+    .poster-card:hover .poster-img-wrap img { transform: scale(1.03); }
+    .poster-title {
+      margin-top: 8px; font-size: 14px; font-weight: 500; line-height: 1.35; color: #f4f4f5;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      transition: color 0.14s;
+    }
+    .poster-card:hover .poster-title { color: #D5015B; }
+    .poster-meta {
+      margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: #71717a; font-variant-numeric: tabular-nums;
+    }
+
+    /* Search Results & Queue */
+    .search-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 768px) { .search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .search-row {
+      display: flex; align-items: flex-start; gap: 14px; width: 100%;
+      border-bottom: 1px solid #18181b; padding-bottom: 16px; text-align: left;
+    }
+    .search-thumb {
+      width: 66px; height: 88px; border-radius: 4px; overflow: hidden;
+      background: #18181b; flex-shrink: 0;
+    }
+    .search-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
+    .search-row:hover .search-thumb img { transform: scale(1.05); }
+    .search-title {
+      font-size: 16px; font-weight: 700; color: #ffffff; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; transition: color 0.14s;
+    }
+    .search-row:hover .search-title { color: #D5015B; }
+
+    .queue-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) { .queue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .queue-card {
+      display: flex; align-items: stretch; gap: 14px;
+      border: 1px solid #18181b; background: #111111; padding: 12px;
+    }
+    .queue-poster { width: 64px; aspect-ratio: 2 / 3; flex-shrink: 0; overflow: hidden; background: #18181b; }
+    .queue-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Anime Detail View (Exact Blurred Hero + 3 Tabs + Crimson Sidebar + 16:9 Episode Cards) */
+    .detail-hero { position: relative; overflow: hidden; background: #000000; }
+    .detail-banner-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .detail-banner {
+      width: 100%; height: 100%; object-fit: cover;
+      opacity: 0.55; filter: blur(2px); transform: scale(1.05);
+    }
+    .detail-banner-grad {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.45) 55%, #000000 100%);
+    }
+    .detail-hero-inner { position: relative; padding-top: 20px; padding-bottom: 24px; }
+    .detail-bookmark {
+      position: absolute; right: 16px; top: 16px; z-index: 10;
+      width: 36px; height: 36px; border-radius: 2px;
+      background: rgba(0,0,0,0.55); color: #e4e4e7;
+      display: inline-flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px); transition: background 0.15s, color 0.15s;
+    }
+    @media (min-width: 640px) { .detail-bookmark { right: 24px; } }
+    .detail-bookmark:hover { background: rgba(0,0,0,0.85); color: #ffffff; }
+    .detail-bookmark.saved { color: #D5015B; }
+    .detail-center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .detail-poster-box {
+      width: 172px; aspect-ratio: 2 / 3; overflow: hidden;
+      background: #09090b; box-shadow: 0 14px 40px rgba(0,0,0,0.9);
+    }
+    @media (min-width: 640px) { .detail-poster-box { width: 196px; } }
+    .detail-poster-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .detail-title {
+      margin-top: 20px; max-width: 768px; font-size: 22px; font-weight: 500;
+      line-height: 1.3; letter-spacing: -0.01em; color: #ffffff;
+    }
+    @media (min-width: 640px) { .detail-title { font-size: 28px; } }
+    .detail-sub { margin-top: 4px; max-width: 672px; font-size: 14px; color: rgba(212,212,216,0.85); }
+
+    .detail-tabs-wrap { border-bottom: 1px solid #18181b; background: #000000; }
+    .detail-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .detail-tab {
+      min-height: 48px; padding: 12px 8px; text-align: center; font-size: 15px; font-weight: 400;
+      color: #e4e4e7; border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    @media (min-width: 640px) { .detail-tab { font-size: 16px; } }
+    .detail-tab:hover { color: #ffffff; }
+    .detail-tab.active { border-bottom-color: #D5015B; color: #ffffff; }
+
+    .detail-body { padding-top: 24px; }
+    .summary-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    @media (min-width: 1024px) {
+      .summary-grid { grid-template-columns: 2fr 1fr; gap: 32px; }
+    }
+    .synopsis-stack { display: flex; flex-direction: column; gap: 16px; font-size: 15px; line-height: 1.7; color: rgba(255,255,255,0.95); }
+    @media (min-width: 640px) { .synopsis-stack { font-size: 15.5px; } }
+    .meta-sidebar {
+      border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;
+      font-size: 14px; line-height: 1.65; color: #e4e4e7;
+    }
+    @media (min-width: 1024px) {
+      .meta-sidebar { border-top: none; border-left: 1px solid rgba(255,255,255,0.1); padding-top: 0; padding-left: 28px; }
+    }
+    .meta-list { display: flex; flex-direction: column; gap: 8px; }
+    .meta-label { font-weight: 600; color: #ffffff; }
+    .meta-accent { font-weight: 600; color: #D5015B; }
+    .meta-accent a:hover { text-decoration: underline; }
+    .meta-genres {
+      margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .meta-genre-pill {
+      border-radius: 2px; background: #1f1f1f; padding: 4px 10px;
+      font-size: 12px; font-weight: 600; color: #D5015B;
+    }
+
+    /* Relations & Recommendations */
+    .rel-section { margin-bottom: 36px; }
+    .rel-head { border-bottom: 1px solid rgba(39,39,42,0.9); margin-bottom: 16px; }
+    .rel-head-title {
+      display: inline-block; border-bottom: 2px solid #D5015B; padding-bottom: 6px; margin-bottom: -1px;
+      font-size: 19px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.03em; color: #ffffff;
+    }
+    .rel-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 768px) { .rel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; } }
+    .rel-card { display: flex; align-items: flex-start; gap: 14px; width: 100%; text-align: left; }
+    .rel-thumb { width: 72px; height: 72px; border-radius: 6px; overflow: hidden; background: #18181b; flex-shrink: 0; }
+    .rel-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
+    .rel-card:hover .rel-thumb img { transform: scale(1.05); }
+    .rel-title { font-size: 16px; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.14s; }
+    .rel-card:hover .rel-title { color: #ff4d94; }
+    .rel-line { margin-top: 4px; font-size: 13.5px; color: #e4e4e7; }
+    .rel-season { margin-top: 2px; font-size: 13.5px; color: #d4d4d8; }
+
+    /* Episodes Bar */
+    .ep-bar-wrap { margin-top: 32px; border-top: 1px solid #18181b; border-bottom: 1px solid #18181b; background: #141414; }
+    .ep-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-top: 10px; padding-bottom: 10px;
+    }
+    .ep-bar-left, .ep-bar-right { display: flex; align-items: center; gap: 10px; }
+    .ep-bar-title { font-size: 17px; font-weight: 300; color: #f4f4f5; }
+    .joined-toggle {
+      display: inline-flex; overflow: hidden; border-radius: 2px;
+      border: 1px solid #27272a; background: #1a1a1a; font-size: 12.5px;
+    }
+    .joined-toggle button {
+      padding: 4px 12px; color: #d4d4d8; border-right: 1px solid #27272a; transition: background 0.14s, color 0.14s;
+    }
+    .joined-toggle button:last-child { border-right: none; }
+    .joined-toggle button:hover { color: #ffffff; }
+    .joined-toggle button.active-accent { background: #D5015B; color: #ffffff; font-weight: 500; }
+    .joined-toggle button.active-dark { background: #2c2c2c; color: #ffffff; font-weight: 500; }
+    .ep-filter {
+      height: 32px; width: 96px; border-radius: 2px; border: 1px solid #27272a;
+      background: #0d0d0f; padding: 0 8px; font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; color: #f4f4f5; outline: none;
+    }
+    .ep-filter:focus { border-color: #D5015B; }
+
+    /* Inline Player View (Exact current AeroPahe 3-Row Stacked Control Block) */
+    .player-view { min-height: 80vh; background: #000000; padding-top: 12px; padding-bottom: 48px; }
+    .player-stage {
+      position: relative; margin: 0 auto; width: 100%; max-width: 1024px;
+      aspect-ratio: 16 / 9; max-height: 76vh; background: #161616;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .player-stage:fullscreen, .player-stage:-webkit-full-screen { max-width: none; max-height: none; width: 100vw; height: 100vh; background: #000; }
+    .video-frame { position: relative; overflow: hidden; background: #000000; width: 100%; height: 100%; }
+    .video-frame video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+
+    video::cue {
+      background: transparent; background-color: transparent; color: #ffffff;
+      font-family: "Roboto Condensed", "Trebuchet MS", "Arial Narrow", Arial, sans-serif;
+      font-weight: 600;
+      text-shadow: -1.2px -1.2px 0 #000, 1.2px -1.2px 0 #000, -1.2px 1.2px 0 #000, 1.2px 1.2px 0 #000,
+        0 -1.2px 0 #000, 0 1.2px 0 #000, -1.2px 0 0 #000, 1.2px 0 0 #000, 0 1.5px 2px rgba(0,0,0,0.85);
+    }
+    .sub-overlay {
+      position: absolute; left: 3%; right: 3%; bottom: 2.4%; z-index: 20;
+      pointer-events: none; display: none; flex-direction: column; align-items: center; text-align: center;
+    }
+    .sub-overlay.visible { display: flex; }
+    .sub-box {
+      width: 100%; font-family: "Roboto Condensed", "Trebuchet MS", "Arial Narrow", Arial, sans-serif;
+      font-weight: 600; line-height: 1.15; letter-spacing: 0.015em;
+    }
+    .sub-line-wrap { position: relative; display: block; margin: 0 auto; }
+    .sub-stroke {
+      position: absolute; left: 0; right: 0; top: 0; color: #000000;
+      -webkit-text-stroke-color: #000000; paint-order: stroke fill;
+      text-shadow: -0.6px -0.6px 0 #000, 0.6px -0.6px 0 #000, -0.6px 0.6px 0 #000, 0.6px 0.6px 0 #000, 0 1.4px 1.8px rgba(0,0,0,0.88);
+    }
+    .sub-fill { position: relative; z-index: 2; color: #ffffff; }
+    .sub-italic { font-style: italic; }
+
+    .stage-overlay {
+      position: absolute; inset: 0; z-index: 30;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; padding: 20px; text-align: center;
+    }
+    .stage-overlay.show { display: flex; }
+    .stage-overlay.loading-bg { pointer-events: none; background: rgba(20,20,20,0.9); }
+    .stage-overlay.buffering-bg { pointer-events: none; background: rgba(0,0,0,0.35); }
+    .stage-overlay.tap-bg { background: rgba(20,20,20,0.9); color: #f4f4f5; width: 100%; height: 100%; }
+    .stage-overlay.tap-bg:hover { background: rgba(26,26,26,0.95); }
+    .stage-overlay.err-bg { background: rgba(0,0,0,0.9); z-index: 40; }
+
+    @keyframes aeroSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .loader-circle {
+      width: 64px; height: 64px; border-radius: 999px;
+      border: 2px solid rgba(213,1,91,0.8); background: rgba(0,0,0,0.8);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.85);
+    }
+    .spinner {
+      width: 28px; height: 28px; border-radius: 999px;
+      border: 3px solid rgba(255,255,255,0.16); border-top-color: #D5015B;
+      animation: aeroSpin 0.8s linear infinite;
+    }
+    .spinner-sm {
+      width: 18px; height: 18px; border-radius: 999px; flex-shrink: 0;
+      border: 2.5px solid rgba(255,255,255,0.16); border-top-color: #D5015B;
+      animation: aeroSpin 0.8s linear infinite;
+    }
+    .loader-pill {
+      border-radius: 2px; background: rgba(0,0,0,0.7); padding: 4px 12px;
+      font-size: 12px; font-weight: 500; color: #e4e4e7;
+    }
+
+    /* 3-Row Stacked Dark Control Block + Upward White Menus */
+    .ctrl-block { margin: 0 auto; width: 100%; max-width: 1024px; background: #1a1a1a; font-size: 14.5px; color: #f4f4f5; }
+    .ctrl-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .ctrl-cell { position: relative; }
+    .ctrl-cell-left { border-right: 1px solid rgba(255,255,255,0.1); }
+    .ctrl-row-full { position: relative; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .ctrl-row-full:last-child { border-bottom: none; }
+    .ctrl-trigger {
+      position: relative; display: flex; height: 48px; width: 100%;
+      align-items: center; justify-content: center; gap: 8px; padding: 0 36px;
+      text-align: center; transition: background 0.14s;
+    }
+    .ctrl-trigger:hover { background: #232323; }
+    .ctrl-caret {
+      position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+      font-size: 9px; color: #a1a1aa; pointer-events: none;
+    }
+    .ctrl-menu {
+      position: absolute; bottom: 100%; left: 0; right: 0; z-index: 45; margin-bottom: 4px;
+      background: #ffffff; color: #222222; text-align: center; font-size: 14.5px;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.85); display: none;
+    }
+    .ctrl-menu.open { display: block; }
+    .ctrl-menu.scrollable { max-height: 256px; overflow-y: auto; }
+    .ctrl-menu-head {
+      border-bottom: 1px solid #e4e4e7; background: #fafafa; padding: 8px 16px;
+      font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #71717a;
+    }
+    .ctrl-opt {
+      display: block; width: 100%; padding: 11px 16px; border-bottom: 1px solid #e4e4e7;
+      color: #222222; text-align: center; transition: background 0.12s;
+    }
+    .ctrl-opt:last-child { border-bottom: none; }
+    .ctrl-opt:hover:not(:disabled) { background: #f4f4f5; }
+    .ctrl-opt:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ctrl-opt.active { background: #D5015B; color: #ffffff; font-weight: 500; }
+    .ctrl-opt-sub { margin-left: 6px; font-size: 12px; color: #71717a; }
+    .ctrl-opt.active .ctrl-opt-sub { color: rgba(255,255,255,0.85); }
+
+    /* Anime Info Card below Player */
+    .player-info-card { padding-top: 20px; padding-bottom: 20px; }
+    .player-info-btn { display: flex; align-items: flex-start; gap: 16px; width: 100%; text-align: left; }
+    .player-info-thumb { width: 84px; height: 84px; border-radius: 6px; overflow: hidden; background: #18181b; flex-shrink: 0; }
+    .player-info-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
+    .player-info-btn:hover .player-info-thumb img { transform: scale(1.05); }
+    .player-info-title { font-size: 17px; font-weight: 700; line-height: 1.35; color: #ffffff; transition: color 0.14s; }
+    .player-info-btn:hover .player-info-title { color: #ff4d94; }
+    .player-info-meta { margin-top: 4px; font-size: 14px; color: #d4d4d8; }
+    .player-info-season { margin-top: 2px; font-size: 14px; color: #a1a1aa; }
+
+    /* Utility Strip below Info Card */
+    .util-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; border-top: 1px solid #18181b; background: #0d0d0f; padding: 10px 12px;
+      font-size: 12px; color: #d4d4d8;
+    }
+    .util-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .util-btn {
+      height: 32px; border-radius: 2px; border: 1px solid #27272a; background: #1a1a1a;
+      padding: 0 10px; font-weight: 500; color: #e4e4e7; transition: border-color 0.14s, color 0.14s;
+    }
+    .util-btn:hover:not(:disabled) { border-color: #52525b; color: #ffffff; }
+    .util-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .util-btn.on { border-color: #D5015B; background: rgba(213,1,91,0.2); color: #ffffff; }
+    .util-btn.accent { border-color: #D5015B; background: #D5015B; color: #ffffff; }
+    .util-select {
+      height: 32px; max-width: 112px; border-radius: 2px; border: 1px solid #27272a;
+      background: #1a1a1a; padding: 0 6px; font-size: 12px; color: #e4e4e7;
+    }
+    .sync-box {
+      display: inline-flex; height: 32px; align-items: center; overflow: hidden;
+      border-radius: 2px; border: 1px solid #27272a; background: #1a1a1a;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .sync-box button { height: 100%; padding: 0 8px; color: #d4d4d8; }
+    .sync-box button:hover { background: #27272a; color: #ffffff; }
+    .sync-val { border-left: 1px solid #27272a; border-right: 1px solid #27272a; padding: 0 6px; font-variant-numeric: tabular-nums; }
+    .sync-val.shifted { color: #ff4d94; }
+
+    /* Loading / Error Boxes */
+    .state-box {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; padding: 56px 20px; text-align: center; font-size: 14px; color: #a1a1aa;
+    }
+    .state-card {
+      border: 1px solid #18181b; background: #0d0d10; padding: 36px 20px;
+      text-align: center; font-size: 14px; color: #d4d4d8;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px; border-radius: 2px;
+      background: #D5015B; padding: 8px 16px; font-size: 13px; font-weight: 600; color: #ffffff;
+    }
+    .btn-primary:hover { background: #b8014e; }
+
+    /* Minimal Dark Footer (Exact current AeroPahe UI) */
+    footer { margin-top: 48px; border-top: 1px solid #18181b; background: #050505; }
+    .footer-inner {
+      padding-top: 32px; padding-bottom: 32px;
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 20px;
+    }
+    @media (min-width: 640px) {
+      .footer-inner { flex-direction: row; align-items: center; }
+    }
+    .footer-links {
+      margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
+      font-size: 12px; color: #a1a1aa;
+    }
+    .footer-links button:hover, .footer-links a:hover { color: #D5015B; }
+    .dev-credit { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; flex-shrink: 0; }
+    .dev-label { font-size: 12px; color: #a1a1aa; }
+    .dev-name {
+      border-bottom: 2px solid #D5015B; padding-bottom: 2px;
+      font-size: 14px; font-weight: 800; letter-spacing: 0.16em; color: #ffffff;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #000000; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-left">
+        <button type="button" id="btnBrandHome" class="brand" aria-label="aero pahe Home">
+          <span class="brand-light">aero</span><span class="brand-bold">pahe</span>
+        </button>
+        <nav class="nav-desktop" aria-label="Primary navigation">
+          <button type="button" class="nav-link active" data-nav="home">home</button>
+          <button type="button" class="nav-link" data-nav="directory">anime</button>
+          <button type="button" class="nav-link" data-nav="queue" style="display:none;">queue (0)</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <form id="deskSearchForm" class="search-desktop" autocomplete="off">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="deskSearchInput" class="search-input" type="text" placeholder="Search" aria-label="Search anime" />
+          <button type="button" id="deskSearchClear" class="search-clear" aria-label="Clear search">&times;</button>
+          <div id="deskSearchDd" class="search-dd"></div>
+        </form>
+
+        <button type="button" id="menuToggle" class="menu-btn" aria-label="Toggle menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileDrawer" class="mobile-drawer">
+      <nav class="mobile-nav" aria-label="Mobile navigation">
+        <button type="button" class="nav-link active" data-nav="home">home</button>
+        <button type="button" class="nav-link" data-nav="directory">anime</button>
+        <button type="button" class="nav-link" data-nav="queue" style="display:none;">queue (0)</button>
+      </nav>
+      <form id="mobSearchForm" class="mobile-search" autocomplete="off">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="mobSearchInput" class="search-input" type="text" placeholder="Search" aria-label="Search anime" />
+        <button type="button" id="mobSearchClear" class="search-clear" aria-label="Clear search">&times;</button>
+        <div id="mobSearchDd" class="search-dd"></div>
+      </form>
+    </div>
+  </header>
+
+  <div id="noticeBar" class="notice-bar">
+    <div class="container notice-inner">
+      <div>
+        Official <strong>aero pahe</strong> &mdash; Developed by <strong>ANUJ</strong>. Older Android phone? Use
+        <a class="notice-link" href="/lite">android.lite</a>.
+      </div>
+      <button type="button" id="btnCloseNotice" class="notice-close" aria-label="Dismiss notice">&times;</button>
+    </div>
+  </div>
+
+  <main id="appMain"></main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="brand" style="font-size:22px;">
+          <span class="brand-light">aero</span><span class="brand-bold">pahe</span>
+        </div>
+        <div class="footer-links">
+          <button type="button" data-foot-nav="home">Home</button>
+          <button type="button" data-foot-nav="directory">Anime A&ndash;Z</button>
+          <button type="button" data-foot-nav="top">Top Rated</button>
+          <button type="button" data-foot-nav="queue">Queue</button>
+          <a href="/lite">Android 5.1 Lite</a>
+        </div>
+      </div>
+      <div class="dev-credit">
+        <span class="dev-label">Developed by</span>
+        <span class="dev-name">ANUJ</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+(function () {
+    'use strict';
+
+    var WATCHLIST_KEY = 'aeropahe_watchlist_v1';
+    var SUB_PREFS_KEY = 'aeropahe_sub_prefs_v2';
+    var GENRES = ['All','Action','Adventure','Comedy','Drama','Fantasy','Horror','Mecha','Mystery','Romance','Sci-Fi','Slice of Life','Sports','Supernatural','Thriller'];
+    var LETTERS = ['ALL','#','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
+    var REL_ORDER = ['SEQUEL','PREQUEL','PARENT STORY','SIDE STORY','ALTERNATIVE VERSION','SPIN OFF','SUMMARY','CHARACTER','COMPILATION','CONTAINS','OTHER'];
+    var EP_PER_PAGE = 30;
+
+    var state = {
+      view: 'home', // home | directory | top | search | queue | detail | play
+      prevView: 'home',
+      page: 1,
+      totalPages: 1,
+      dirSort: 'Top',
+      dirView: 'list',
+      dirLetter: 'ALL',
+      dirGenre: 'All',
+      searchQuery: '',
+      detailId: null,
+      detailData: null,
+      detailTab: 'summary',
+      detailMode: 'sub',
+      detailSort: 'desc',
+      detailEpPage: 1,
+      detailEpFilter: '',
+      detailRelatedLoading: false,
+      watchlist: [],
+      searchTimer: null,
+      searchReqId: 0,
+      playCtx: null
+    };
+
+    var player = {
+      hls: null,
+      reqId: 0,
+      cues: [],
+      subEnabled: true,
+      subSize: 'md',
+      subOffset: 0,
+      subIdx: 0,
+      subtitles: [],
+      variants: [],
+      mode: 'sub',
+      quality: 'auto',
+      availableModes: ['sub'],
+      lowData: false,
+      activeHeight: null,
+      activeMbps: null,
+      playUrl: '',
+      source: '',
+      status: 'idle', // idle | loading | ready | error
+      errorMsg: '',
+      buffering: false,
+      needsTap: false,
+      openMenu: null, // null | kwik | ep | quality | download
+      vfcId: null,
+      rafId: null,
+      lastTime: -1,
+      stallFrames: 0,
+      lastCueSig: '',
+      resizeObs: null
+    };
+
+    function loadWatchlist() {
+      try {
+        var raw = localStorage.getItem(WATCHLIST_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function saveWatchlist(list) {
+      state.watchlist = list;
+      try { localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list)); } catch (e) {}
+      syncNavState();
+    }
+    function loadSubPrefs() {
+      try {
+        var raw = localStorage.getItem(SUB_PREFS_KEY);
+        if (!raw) return;
+        var p = JSON.parse(raw);
+        if (typeof p.enabled === 'boolean') player.subEnabled = p.enabled;
+        if (p.size === 'sm' || p.size === 'md' || p.size === 'lg') player.subSize = p.size;
+        if (typeof p.offset === 'number' && isFinite(p.offset)) player.subOffset = p.offset;
+      } catch (e) {}
+    }
+    function saveSubPrefs() {
+      try {
+        localStorage.setItem(SUB_PREFS_KEY, JSON.stringify({
+          enabled: player.subEnabled,
+          size: player.subSize,
+          offset: player.subOffset
+        }));
+      } catch (e) {}
+    }
+
+    state.watchlist = loadWatchlist();
+    loadSubPrefs();
+
+    var mainEl = document.getElementById('appMain');
+    var mobileDrawer = document.getElementById('mobileDrawer');
+    var menuToggle = document.getElementById('menuToggle');
+    var deskInput = document.getElementById('deskSearchInput');
+    var deskClear = document.getElementById('deskSearchClear');
+    var deskDd = document.getElementById('deskSearchDd');
+    var mobInput = document.getElementById('mobSearchInput');
+    var mobClear = document.getElementById('mobSearchClear');
+    var mobDd = document.getElementById('mobSearchDd');
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmtSeason(season) {
+      if (!season) return '';
+      if (typeof season === 'string') return season;
+      var parts = [];
+      if (season.quarter) parts.push(season.quarter);
+      if (season.year) parts.push(String(season.year));
+      return parts.join(' ');
+    }
+
+    function fmtDurStamp(mins) {
+      var m = Number(mins) || 24;
+      var h = Math.floor(m / 60);
+      var rem = m % 60;
+      return (h < 10 ? '0' : '') + h + ':' + (rem < 10 ? '0' : '') + rem + ':00';
+    }
+
+    function fmtScore(score) {
+      var n = Number(score);
+      if (!n || !isFinite(n)) return '';
+      return n > 10 ? (n / 10).toFixed(1) : n.toFixed(1);
+    }
+
+    function isInWatchlist(id) {
+      return state.watchlist.some(function (x) { return x.id === id; });
+    }
+
+    function toggleWatchlist(item) {
+      if (!item || !item.id) return false;
+      var exists = isInWatchlist(item.id);
+      var next;
+      if (exists) {
+        next = state.watchlist.filter(function (x) { return x.id !== item.id; });
+      } else {
+        next = [{
+          id: item.id,
+          title: item.title || 'Untitled',
+          thumbnail_url: item.thumbnail_url || '',
+          episodes_sub: item.episodes_sub || 0,
+          episodes_dub: item.episodes_dub || 0,
+          score: item.score != null ? item.score : null,
+          type: item.type || 'TV',
+          status: item.status || '',
+          season: item.season || null,
+          lastWatchedEp: item.lastWatchedEp || undefined,
+          addedAt: Date.now()
+        }].concat(state.watchlist);
+      }
+      saveWatchlist(next);
+      return !exists;
+    }
+
+    function recordWatchedEp(anime, epNo) {
+      if (!anime || !anime.id) return;
+      var found = state.watchlist.some(function (x) { return x.id === anime.id; });
+      if (!found) return;
+      var next = state.watchlist.map(function (x) {
+        if (x.id !== anime.id) return x;
+        return Object.assign({}, x, { lastWatchedEp: String(epNo) });
+      });
+      saveWatchlist(next);
+    }
+
+    function getLastWatchedEp(id) {
+      for (var i = 0; i < state.watchlist.length; i++) {
+        if (state.watchlist[i].id === id) return state.watchlist[i].lastWatchedEp || null;
+      }
+      return null;
+    }
+
+    async function apiGet(url) {
+      var res = await fetch(url, { headers: { Accept: 'application/json' } });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+      return data;
+    }
+
+    function syncNavState() {
+      var qCount = state.watchlist.length;
+      document.querySelectorAll('[data-nav]').forEach(function (el) {
+        var nav = el.getAttribute('data-nav');
+        if (nav === 'queue') {
+          el.style.display = qCount > 0 ? '' : 'none';
+          el.textContent = 'queue (' + qCount + ')';
+        }
+        var active = (nav === 'home' && state.view === 'home')
+          || (nav === 'directory' && state.view === 'directory')
+          || (nav === 'queue' && state.view === 'queue');
+        if (active) el.classList.add('active');
+        else el.classList.remove('active');
+      });
+    }
+
+    function closeMobileDrawer() {
+      if (mobileDrawer) mobileDrawer.classList.remove('open');
+    }
+
+    function closeSearchDropdowns() {
+      if (deskDd) deskDd.classList.remove('open');
+      if (mobDd) mobDd.classList.remove('open');
+    }
+
+    function renderPager(cur, total, onPageAttr, small) {
+      if (!total || total <= 1) return '';
+      var pages = [];
+      var start = Math.max(1, cur - 2);
+      var end = Math.min(total, start + 4);
+      start = Math.max(1, end - 4);
+      for (var p = start; p <= end; p++) pages.push(p);
+
+      var html = '<nav class="pager-nav' + (small ? ' pager-sm' : '') + '" aria-label="Pagination"><div class="pager-box">';
+      html += '<button type="button" class="pager-btn" ' + onPageAttr + '="1"' + (cur <= 1 ? ' disabled' : '') + ' title="First page">&laquo;</button>';
+      html += '<button type="button" class="pager-btn" ' + onPageAttr + '="' + Math.max(1, cur - 1) + '"' + (cur <= 1 ? ' disabled' : '') + ' title="Previous page">&lsaquo;</button>';
+      for (var i = 0; i < pages.length; i++) {
+        var n = pages[i];
+        html += '<button type="button" class="pager-btn' + (n === cur ? ' active' : '') + '" ' + onPageAttr + '="' + n + '">' + n + '</button>';
+      }
+      html += '<button type="button" class="pager-btn" ' + onPageAttr + '="' + Math.min(total, cur + 1) + '"' + (cur >= total ? ' disabled' : '') + ' title="Next page">&rsaquo;</button>';
+      html += '<button type="button" class="pager-btn" ' + onPageAttr + '="' + total + '"' + (cur >= total ? ' disabled' : '') + ' title="Last page">&raquo;</button>';
+      html += '</div></nav>';
+      return html;
+    }
+
+    function renderLoadingBox(msg) {
+      return '<div class="state-box"><div class="spinner"></div><span>' + esc(msg || 'Loading...') + '</span></div>';
+    }
+
+    function renderErrorCard(msg, retryAttr) {
+      return '<div class="state-card"><p style="margin-bottom:14px;">' + esc(msg) + '</p>'
+        + '<button type="button" class="btn-primary" ' + retryAttr + '>Retry</button></div>';
+    }
+
+    // ==================== LIVE SEARCH DROPDOWN ====================
+    function renderSearchDropdownHtml(items, query, loading, err) {
+      if (loading) {
+        return '<div class="dd-status"><div class="spinner-sm"></div><span>Searching...</span></div>';
+      }
+      if (err) {
+        return '<div class="dd-status">' + esc(err) + '</div>';
+      }
+      if (!items || !items.length) {
+        return '<div class="dd-status">No anime found for &ldquo;' + esc(query) + '&rdquo;</div>';
+      }
+      var html = '<div class="search-dd-scroll">';
+      var max = Math.min(items.length, 8);
+      for (var i = 0; i < max; i++) {
+        var it = items[i];
+        var sc = fmtScore(it.score);
+        var eps = Math.max(Number(it.episodes_sub) || 0, Number(it.episodes_dub) || 0);
+        var seas = fmtSeason(it.season);
+        html += '<button type="button" class="dd-item" data-open-id="' + esc(it.id) + '">'
+          + (it.thumbnail_url
+            ? '<img class="dd-thumb" src="' + esc(it.thumbnail_url) + '" alt="" loading="lazy" />'
+            : '<div class="dd-thumb"></div>')
+          + '<div style="min-width:0;flex:1;">'
+          + '<div class="dd-title">' + esc(it.title) + '</div>'
+          + '<div class="dd-meta">'
+          + (sc ? '<span class="dd-star">&#9733;</span><span class="dd-score">' + esc(sc) + '</span><span>&middot;</span>' : '')
+          + '<span>' + esc(it.type || 'TV') + '</span>'
+          + (eps > 0 ? '<span>&middot;</span><span>' + eps + ' Eps</span>' : '')
+          + (seas ? '<span>&middot;</span><span>' + esc(seas) + '</span>' : '')
+          + '</div></div></button>';
+      }
+      html += '</div>';
+      html += '<button type="button" class="dd-all" data-search-all="' + esc(query) + '">See all results for &ldquo;' + esc(query) + '&rdquo;</button>';
+      return html;
+    }
+
+    function bindDropdownClicks(ddEl) {
+      if (!ddEl) return;
+      ddEl.querySelectorAll('[data-open-id]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          closeSearchDropdowns();
+          closeMobileDrawer();
+          openDetail(btn.getAttribute('data-open-id'));
+        });
+      });
+      var allBtn = ddEl.querySelector('[data-search-all]');
+      if (allBtn) {
+        allBtn.addEventListener('click', function () {
+          var q = allBtn.getAttribute('data-search-all') || '';
+          closeSearchDropdowns();
+          closeMobileDrawer();
+          openSearchView(q);
+        });
+      }
+    }
+
+    function handleSearchInput(val, ddEl, clearBtn) {
+      var q = String(val || '').trim();
+      if (clearBtn) {
+        if (val) clearBtn.classList.add('show');
+        else clearBtn.classList.remove('show');
+      }
+      clearTimeout(state.searchTimer);
+      if (q.length < 2) {
+        if (ddEl) { ddEl.classList.remove('open'); ddEl.innerHTML = ''; }
+        return;
+      }
+      if (ddEl) {
+        ddEl.innerHTML = renderSearchDropdownHtml([], q, true, '');
+        ddEl.classList.add('open');
+      }
+      var reqId = ++state.searchReqId;
+      state.searchTimer = setTimeout(async function () {
+        try {
+          var r = await apiGet('/api/search?q=' + encodeURIComponent(q));
+          if (reqId !== state.searchReqId) return;
+          if (ddEl) {
+            ddEl.innerHTML = renderSearchDropdownHtml(r.data || [], q, false, '');
+            ddEl.classList.add('open');
+            bindDropdownClicks(ddEl);
+          }
+        } catch (e) {
+          if (reqId !== state.searchReqId) return;
+          if (ddEl) {
+            ddEl.innerHTML = renderSearchDropdownHtml([], q, false, e.message || 'Search failed');
+            ddEl.classList.add('open');
+          }
+        }
+      }, 240);
+    }
+
+    // ==================== HOME VIEW (LATEST RELEASES) ====================
+    async function loadHome(page) {
+      destroyPlayer();
+      state.view = 'home';
+      state.prevView = 'home';
+      if (page) state.page = page;
+      syncNavState();
+      mainEl.innerHTML = '<div class="container page-wrap"><h1 class="page-h1">Latest Releases</h1>' + renderLoadingBox('Loading latest releases...') + '</div>';
+      try {
+        var r = await apiGet('/api/recent?page=' + state.page + '&limit=18');
+        var items = r.data || [];
+        state.totalPages = Math.max(1, Number(r.total_pages) || 1);
+        var html = '<div class="container page-wrap"><h1 class="page-h1">Latest Releases</h1>';
+        if (!items.length) {
+          html += '<div class="state-card">No recent releases found right now.</div>';
+        } else {
+          html += '<div class="grid-wide">';
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            var epLabel = it.latest_episode || (it.episodes_sub ? String(it.episodes_sub) : '');
+            html += '<button type="button" class="wide-card" data-open-id="' + esc(it.id) + '">'
+              + (it.thumbnail_url
+                ? '<img class="poster-crop" src="' + esc(it.thumbnail_url) + '" alt="' + esc(it.title) + '" loading="lazy" />'
+                : '<div class="wide-fallback"></div>')
+              + '<div class="wide-grad"></div>'
+              + '<div class="wide-overlay">'
+              + '<span class="wide-title">' + esc(it.title) + '</span>'
+              + (epLabel ? '<span class="wide-ep">' + esc(epLabel) + '</span>' : '')
+              + '</div></button>';
+          }
+          html += '</div>';
+          html += renderPager(state.page, state.totalPages, 'data-home-page', false);
+        }
+        html += '</div>';
+        mainEl.innerHTML = html;
+        mainEl.querySelectorAll('[data-open-id]').forEach(function (el) {
+          el.addEventListener('click', function () { openDetail(el.getAttribute('data-open-id')); });
+        });
+        mainEl.querySelectorAll('[data-home-page]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var p = parseInt(el.getAttribute('data-home-page'), 10) || 1;
+            window.scrollTo(0, 0);
+            loadHome(p);
+          });
+        });
+      } catch (e) {
+        mainEl.innerHTML = '<div class="container page-wrap"><h1 class="page-h1">Latest Releases</h1>'
+          + renderErrorCard(e.message || 'Failed to load releases.', 'id="retryHome"') + '</div>';
+        var rb = document.getElementById('retryHome');
+        if (rb) rb.addEventListener('click', function () { loadHome(state.page); });
+      }
+    }
+
+    // ==================== DIRECTORY VIEW (ANIME A-Z / POSTERS) ====================
+    async function loadDirectory(page) {
+      destroyPlayer();
+      state.view = 'directory';
+      state.prevView = 'directory';
+      if (page) state.page = page;
+      syncNavState();
+
+      function renderDirShell(bodyHtml) {
+        var html = '<div class="container page-wrap">';
+        html += '<div class="dir-head"><h1 class="page-h1">Anime</h1><div class="dir-controls">';
+        html += '<div class="toggle-group">'
+          + '<button type="button" class="toggle-btn' + (state.dirSort === 'Top' ? ' active' : '') + '" data-dir-sort="Top">Top Rated</button>'
+          + '<button type="button" class="toggle-btn' + (state.dirSort === 'Latest_Update' ? ' active' : '') + '" data-dir-sort="Latest_Update">Updated</button>'
+          + '</div>';
+        html += '<div class="toggle-group">'
+          + '<button type="button" class="toggle-btn' + (state.dirView === 'list' ? ' active' : '') + '" data-dir-view="list">A&ndash;Z</button>'
+          + '<button type="button" class="toggle-btn' + (state.dirView === 'grid' ? ' active' : '') + '" data-dir-view="grid">Posters</button>'
+          + '</div>';
+        html += '</div></div>';
+
+        html += '<div class="az-strip">';
+        for (var i = 0; i < LETTERS.length; i++) {
+          var l = LETTERS[i];
+          html += '<button type="button" class="az-btn' + (state.dirLetter === l ? ' active' : '') + '" data-dir-letter="' + esc(l) + '">' + esc(l) + '</button>';
+        }
+        html += '</div>';
+
+        html += '<div class="genre-strip">';
+        for (var j = 0; j < GENRES.length; j++) {
+          var g = GENRES[j];
+          html += '<button type="button" class="genre-tag' + (state.dirGenre === g ? ' active' : '') + '" data-dir-genre="' + esc(g) + '">' + esc(g) + '</button>';
+        }
+        html += '</div>';
+        html += bodyHtml + '</div>';
+        return html;
+      }
+
+      function bindDirControls() {
+        mainEl.querySelectorAll('[data-dir-sort]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.dirSort = b.getAttribute('data-dir-sort');
+            loadDirectory(1);
+          });
+        });
+        mainEl.querySelectorAll('[data-dir-view]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.dirView = b.getAttribute('data-dir-view');
+            loadDirectory(state.page);
+          });
+        });
+        mainEl.querySelectorAll('[data-dir-letter]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.dirLetter = b.getAttribute('data-dir-letter');
+            loadDirectory(1);
+          });
+        });
+        mainEl.querySelectorAll('[data-dir-genre]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.dirGenre = b.getAttribute('data-dir-genre');
+            loadDirectory(1);
+          });
+        });
+        mainEl.querySelectorAll('[data-open-id]').forEach(function (el) {
+          el.addEventListener('click', function () { openDetail(el.getAttribute('data-open-id')); });
+        });
+        mainEl.querySelectorAll('[data-dir-page]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var p = parseInt(el.getAttribute('data-dir-page'), 10) || 1;
+            window.scrollTo(0, 0);
+            loadDirectory(p);
+          });
+        });
+      }
+
+      mainEl.innerHTML = renderDirShell(renderLoadingBox('Loading directory...'));
+      bindDirControls();
+
+      try {
+        var url = '/api/directory?page=' + state.page
+          + '&limit=24&sort=' + encodeURIComponent(state.dirSort)
+          + '&genre=' + encodeURIComponent(state.dirGenre)
+          + '&letter=' + encodeURIComponent(state.dirLetter);
+        var r = await apiGet(url);
+        var items = r.data || [];
+        state.totalPages = Math.max(1, Number(r.total_pages) || 1);
+        var body = '';
+        if (!items.length) {
+          body = '<div class="state-card">No anime matched this filter.</div>';
+        } else if (state.dirView === 'list') {
+          body = '<div class="az-list">';
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            var epN = Math.max(Number(it.episodes_sub) || 0, Number(it.episodes_dub) || 0);
+            var metaParts = [it.type || 'TV'];
+            if (epN > 0) metaParts.push(epN + ' ep');
+            body += '<button type="button" class="az-row" data-open-id="' + esc(it.id) + '">'
+              + '<span class="az-row-title">' + esc(it.title) + '</span>'
+              + '<span class="az-row-meta">' + esc(metaParts.join(' · ')) + '</span>'
+              + '</button>';
+          }
+          body += '</div>';
+          body += renderPager(state.page, state.totalPages, 'data-dir-page', false);
+        } else {
+          body = '<div class="grid-poster">';
+          for (var k = 0; k < items.length; k++) {
+            var p = items[k];
+            var pEp = Math.max(Number(p.episodes_sub) || 0, Number(p.episodes_dub) || 0);
+            var pMeta = [p.type || 'TV'];
+            if (pEp > 0) pMeta.push(pEp + ' ep');
+            body += '<button type="button" class="poster-card" data-open-id="' + esc(p.id) + '">'
+              + '<div class="poster-img-wrap">'
+              + (p.thumbnail_url ? '<img src="' + esc(p.thumbnail_url) + '" alt="' + esc(p.title) + '" loading="lazy" />' : '')
+              + '</div>'
+              + '<span class="poster-title">' + esc(p.title) + '</span>'
+              + '<span class="poster-meta">' + esc(pMeta.join(' · ')) + '</span>'
+              + '</button>';
+          }
+          body += '</div>';
+          body += renderPager(state.page, state.totalPages, 'data-dir-page', false);
+        }
+        mainEl.innerHTML = renderDirShell(body);
+        bindDirControls();
+      } catch (e) {
+        mainEl.innerHTML = renderDirShell(renderErrorCard(e.message || 'Failed to load directory.', 'id="retryDir"'));
+        bindDirControls();
+        var rb = document.getElementById('retryDir');
+        if (rb) rb.addEventListener('click', function () { loadDirectory(state.page); });
+      }
+    }
+
+    // ==================== TOP ANIME VIEW ====================
+    async function loadTop(page) {
+      destroyPlayer();
+      state.view = 'top';
+      state.prevView = 'top';
+      if (page) state.page = page;
+      syncNavState();
+      mainEl.innerHTML = '<div class="container page-wrap"><h1 class="page-h1">Top Anime</h1>' + renderLoadingBox('Loading top anime...') + '</div>';
+      try {
+        var r = await apiGet('/api/top?page=' + state.page + '&limit=24');
+        var items = r.data || [];
+        state.totalPages = Math.max(1, Number(r.total_pages) || 1);
+        var html = '<div class="container page-wrap"><h1 class="page-h1">Top Anime</h1>';
+        if (!items.length) {
+          html += '<div class="state-card">No top anime found.</div>';
+        } else {
+          html += '<div class="grid-poster">';
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            var epN = Math.max(Number(it.episodes_sub) || 0, Number(it.episodes_dub) || 0);
+            var sc = fmtScore(it.score);
+            var m = [];
+            if (sc) m.push('★ ' + sc);
+            m.push(it.type || 'TV');
+            if (epN > 0) m.push(epN + ' ep');
+            html += '<button type="button" class="poster-card" data-open-id="' + esc(it.id) + '">'
+              + '<div class="poster-img-wrap">'
+              + (it.thumbnail_url ? '<img src="' + esc(it.thumbnail_url) + '" alt="' + esc(it.title) + '" loading="lazy" />' : '')
+              + '</div>'
+              + '<span class="poster-title">' + esc(it.title) + '</span>'
+              + '<span class="poster-meta">' + esc(m.join(' · ')) + '</span>'
+              + '</button>';
+          }
+          html += '</div>';
+          html += renderPager(state.page, state.totalPages, 'data-top-page', false);
+        }
+        html += '</div>';
+        mainEl.innerHTML = html;
+        mainEl.querySelectorAll('[data-open-id]').forEach(function (el) {
+          el.addEventListener('click', function () { openDetail(el.getAttribute('data-open-id')); });
+        });
+        mainEl.querySelectorAll('[data-top-page]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var p = parseInt(el.getAttribute('data-top-page'), 10) || 1;
+            window.scrollTo(0, 0);
+            loadTop(p);
+          });
+        });
+      } catch (e) {
+        mainEl.innerHTML = '<div class="container page-wrap"><h1 class="page-h1">Top Anime</h1>'
+          + renderErrorCard(e.message || 'Failed to load top anime.', 'id="retryTop"') + '</div>';
+        var rb = document.getElementById('retryTop');
+        if (rb) rb.addEventListener('click', function () { loadTop(state.page); });
+      }
+    }
+
+    // ==================== SEARCH RESULTS VIEW ====================
+    async function openSearchView(query) {
+      var q = String(query || '').trim();
+      if (!q) return;
+      destroyPlayer();
+      state.view = 'search';
+      state.prevView = 'search';
+      state.searchQuery = q;
+      syncNavState();
+      if (deskInput) deskInput.value = q;
+      if (mobInput) mobInput.value = q;
+      if (deskClear) deskClear.classList.add('show');
+      if (mobClear) mobClear.classList.add('show');
+
+      mainEl.innerHTML = '<div class="container page-wrap"><h1 class="page-h1">Search: &ldquo;' + esc(q) + '&rdquo;</h1>'
+        + renderLoadingBox('Searching catalog...') + '</div>';
+      try {
+        var r = await apiGet('/api/search?q=' + encodeURIComponent(q));
+        var items = r.data || [];
+        var html = '<div class="container page-wrap"><h1 class="page-h1">Search: &ldquo;' + esc(q) + '&rdquo;</h1>';
+        if (!items.length) {
+          html += '<div class="state-card">No anime found for &ldquo;' + esc(q) + '&rdquo;.</div>';
+        } else {
+          html += '<div class="search-grid">';
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            var sc = fmtScore(it.score);
+            var eps = Math.max(Number(it.episodes_sub) || 0, Number(it.episodes_dub) || 0);
+            var seas = fmtSeason(it.season);
+            html += '<button type="button" class="search-row" data-open-id="' + esc(it.id) + '">'
+              + '<div class="search-thumb">'
+              + (it.thumbnail_url ? '<img src="' + esc(it.thumbnail_url) + '" alt="' + esc(it.title) + '" loading="lazy" />' : '')
+              + '</div>'
+              + '<div style="min-width:0;flex:1;">'
+              + '<div class="search-title">' + esc(it.title) + '</div>'
+              + '<div class="dd-meta">'
+              + (sc ? '<span class="dd-star">&#9733;</span><span class="dd-score">' + esc(sc) + '</span><span>&middot;</span>' : '')
+              + '<span>' + esc(it.type || 'TV') + '</span>'
+              + (eps > 0 ? '<span>&middot;</span><span>' + eps + ' Eps</span>' : '')
+              + (seas ? '<span>&middot;</span><span>' + esc(seas) + '</span>' : '')
+              + '</div>'
+              + (it.status ? '<div style="margin-top:6px;font-size:12.5px;color:#71717a;">' + esc(it.status) + '</div>' : '')
+              + '</div></button>';
+          }
+          html += '</div>';
+        }
+        html += '</div>';
+        mainEl.innerHTML = html;
+        mainEl.querySelectorAll('[data-open-id]').forEach(function (el) {
+          el.addEventListener('click', function () { openDetail(el.getAttribute('data-open-id')); });
+        });
+      } catch (e) {
+        mainEl.innerHTML = '<div class="container page-wrap"><h1 class="page-h1">Search: &ldquo;' + esc(q) + '&rdquo;</h1>'
+          + renderErrorCard(e.message || 'Search failed.', 'id="retrySearch"') + '</div>';
+        var rb = document.getElementById('retrySearch');
+        if (rb) rb.addEventListener('click', function () { openSearchView(q); });
+      }
+    }
+
+    // ==================== QUEUE VIEW ====================
+    function loadQueue() {
+      destroyPlayer();
+      state.view = 'queue';
+      state.prevView = 'queue';
+      syncNavState();
+      var list = state.watchlist;
+      var html = '<div class="container page-wrap"><h1 class="page-h1">Queue</h1>';
+      if (!list.length) {
+        html += '<div class="state-card"><p style="margin-bottom:14px;">Your queue is empty. Bookmark any anime from its detail page to save it here.</p>'
+          + '<button type="button" class="btn-primary" id="queueGoHome">Browse Latest Releases</button></div>';
+      } else {
+        html += '<div class="queue-grid">';
+        for (var i = 0; i < list.length; i++) {
+          var it = list[i];
+          var subTxt = it.lastWatchedEp
+            ? 'Last watched: Ep ' + it.lastWatchedEp
+            : (it.episodes_sub ? it.episodes_sub + ' Sub' : '') + (it.episodes_dub ? (it.episodes_sub ? ' · ' : '') + it.episodes_dub + ' Dub' : '');
+          html += '<div class="queue-card">'
+            + '<button type="button" class="queue-poster" data-open-id="' + esc(it.id) + '">'
+            + (it.thumbnail_url ? '<img src="' + esc(it.thumbnail_url) + '" alt="" loading="lazy" />' : '')
+            + '</button>'
+            + '<div style="min-width:0;flex:1;display:flex;flex-direction:column;justify-content:space-between;">'
+            + '<div>'
+            + '<button type="button" style="text-align:left;width:100%;" data-open-id="' + esc(it.id) + '">'
+            + '<div style="font-size:15px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(it.title) + '</div>'
+            + '</button>'
+            + (subTxt ? '<div style="margin-top:4px;font-size:12.5px;color:#a1a1aa;">' + esc(subTxt) + '</div>' : '')
+            + '</div>'
+            + '<div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">'
+            + '<button type="button" style="font-size:13px;font-weight:600;color:#D5015B;" data-open-id="' + esc(it.id) + '">Open Episodes</button>'
+            + '<button type="button" style="font-size:12px;color:#71717a;" data-remove-q="' + esc(it.id) + '">Remove</button>'
+            + '</div></div></div>';
+        }
+        html += '</div>';
+      }
+      html += '</div>';
+      mainEl.innerHTML = html;
+      var gh = document.getElementById('queueGoHome');
+      if (gh) gh.addEventListener('click', function () { loadHome(1); });
+      mainEl.querySelectorAll('[data-open-id]').forEach(function (el) {
+        el.addEventListener('click', function () { openDetail(el.getAttribute('data-open-id')); });
+      });
+      mainEl.querySelectorAll('[data-remove-q]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          var id = el.getAttribute('data-remove-q');
+          saveWatchlist(state.watchlist.filter(function (x) { return x.id !== id; }));
+          loadQueue();
+        });
+      });
+    }
+
+    // ==================== ANIME DETAIL VIEW ====================
+    async function openRelatedCard(cardItem) {
+      if (!cardItem) return;
+      if (cardItem.id && !/^al_/.test(cardItem.id)) {
+        openDetail(cardItem.id);
+        return;
+      }
+      var query = cardItem.title || cardItem.romaji_title || '';
+      if (!query) return;
+      mainEl.innerHTML = '<div class="container page-wrap">' + renderLoadingBox('Finding ' + query + '...') + '</div>';
+      try {
+        var r = await apiGet('/api/search?q=' + encodeURIComponent(query));
+        var hits = r.data || [];
+        if (hits.length) {
+          openDetail(hits[0].id);
+        } else {
+          openSearchView(query);
+        }
+      } catch (e) {
+        openSearchView(query);
+      }
+    }
+
+    function renderDetailView() {
+      var d = state.detailData;
+      if (!d) return;
+      var saved = isInWatchlist(d.id);
+      var subList = Array.isArray(d.episodes_sub_list) ? d.episodes_sub_list.map(String) : [];
+      var dubList = Array.isArray(d.episodes_dub_list) ? d.episodes_dub_list.map(String) : [];
+      var hasSub = subList.length > 0;
+      var hasDub = dubList.length > 0;
+      if (state.detailMode === 'dub' && !hasDub && hasSub) state.detailMode = 'sub';
+      if (state.detailMode === 'sub' && !hasSub && hasDub) state.detailMode = 'dub';
+      var activeEps = state.detailMode === 'dub' ? dubList.slice() : subList.slice();
+      activeEps.sort(function (a, b) {
+        var diff = (parseFloat(a) || 0) - (parseFloat(b) || 0);
+        return state.detailSort === 'desc' ? -diff : diff;
+      });
+      var newestEp = subList.length
+        ? subList.slice().sort(function (a, b) { return (parseFloat(b) || 0) - (parseFloat(a) || 0); })[0]
+        : (activeEps[0] || '');
+      var isAiring = /airing|releasing|ongoing/i.test(String(d.status || ''));
+
+      var filterVal = state.detailEpFilter.trim().toLowerCase();
+      var filteredEps = filterVal
+        ? activeEps.filter(function (ep) { return ep.toLowerCase().indexOf(filterVal) !== -1; })
+        : activeEps;
+
+      var epTotalPages = Math.max(1, Math.ceil(filteredEps.length / EP_PER_PAGE));
+      if (state.detailEpPage > epTotalPages) state.detailEpPage = 1;
+      var pageEps = filteredEps.slice((state.detailEpPage - 1) * EP_PER_PAGE, state.detailEpPage * EP_PER_PAGE);
+      var lastEp = getLastWatchedEp(d.id);
+      var durStamp = fmtDurStamp(d.duration_min);
+      var snapshots = d.episode_snapshots || {};
+
+      var subtitleLine = '';
+      if (d.title_english && d.title_english !== d.title) subtitleLine = d.title_english;
+      else if (d.native_title && d.native_title !== d.title) subtitleLine = d.native_title;
+
+      var html = '';
+      // Blurred Hero
+      html += '<section class="detail-hero">';
+      if (d.banner_url || d.thumbnail_url) {
+        html += '<div class="detail-banner-wrap">'
+          + '<img class="detail-banner" src="' + esc(d.banner_url || d.thumbnail_url) + '" alt="" />'
+          + '<div class="detail-banner-grad"></div></div>';
+      }
+      html += '<div class="container detail-hero-inner">';
+      html += '<button type="button" id="btnDetailBookmark" class="detail-bookmark' + (saved ? ' saved' : '') + '" title="' + (saved ? 'Remove from Queue' : 'Save to Queue') + '">'
+        + '<svg width="18" height="18" viewBox="0 0 24 24" fill="' + (saved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>'
+        + '</button>';
+      html += '<div class="detail-center">'
+        + '<div class="detail-poster-box">'
+        + (d.thumbnail_url ? '<img src="' + esc(d.thumbnail_url) + '" alt="' + esc(d.title) + '" />' : '')
+        + '</div>'
+        + '<h1 class="detail-title">' + esc(d.title) + '</h1>'
+        + (subtitleLine ? '<p class="detail-sub">' + esc(subtitleLine) + '</p>' : '')
+        + '</div></div></section>';
+
+      // 3-Tab Bar
+      html += '<div class="detail-tabs-wrap"><div class="container"><div class="detail-tabs">'
+        + '<button type="button" class="detail-tab' + (state.detailTab === 'summary' ? ' active' : '') + '" data-dtab="summary">Summary</button>'
+        + '<button type="button" class="detail-tab' + (state.detailTab === 'relations' ? ' active' : '') + '" data-dtab="relations">Relations</button>'
+        + '<button type="button" class="detail-tab' + (state.detailTab === 'recommendations' ? ' active' : '') + '" data-dtab="recommendations">Recommendations</button>'
+        + '</div></div></div>';
+
+      // Tab Body
+      html += '<div class="container detail-body">';
+      if (state.detailTab === 'summary') {
+        var synText = String(d.synopsis || '').replace(/<[^>]+>/g, '').trim();
+        var synParas = synText ? synText.split(/\n+/).filter(Boolean) : ['No synopsis available for this title yet.'];
+        html += '<div class="summary-grid">';
+        html += '<div class="synopsis-stack">';
+        for (var sp = 0; sp < synParas.length; sp++) {
+          html += '<p>' + esc(synParas[sp]) + '</p>';
+        }
+        html += '</div>';
+
+        // Crimson-Accented Metadata Sidebar
+        var seas = fmtSeason(d.season);
+        var sc = fmtScore(d.score);
+        var epTotal = Math.max(subList.length, dubList.length, Number(d.episodes_sub) || 0, Number(d.episodes_dub) || 0);
+        html += '<aside class="meta-sidebar"><div class="meta-list">';
+        if (Array.isArray(d.synonyms) && d.synonyms.length) {
+          html += '<div><span class="meta-label">Synonyms:</span> ' + esc(d.synonyms.join(', ')) + '</div>';
+        }
+        if (d.native_title) {
+          html += '<div><span class="meta-label">Japanese:</span> ' + esc(d.native_title) + '</div>';
+        }
+        html += '<div><span class="meta-label">Type:</span> <span class="meta-accent">' + esc(d.type || 'TV') + '</span></div>';
+        if (epTotal > 0) html += '<div><span class="meta-label">Episodes:</span> ' + epTotal + '</div>';
+        if (d.status) html += '<div><span class="meta-label">Status:</span> <span class="meta-accent">' + esc(d.status) + '</span></div>';
+        if (d.duration_min) html += '<div><span class="meta-label">Duration:</span> ' + esc(d.duration_min) + ' minutes</div>';
+        if (d.aired_string) html += '<div><span class="meta-label">Aired:</span> ' + esc(d.aired_string) + '</div>';
+        if (seas) html += '<div><span class="meta-label">Season:</span> <span class="meta-accent">' + esc(seas) + '</span></div>';
+        if (Array.isArray(d.studios) && d.studios.length) {
+          html += '<div><span class="meta-label">Studio:</span> ' + esc(d.studios.join(', ')) + '</div>';
+        }
+        if (sc) html += '<div><span class="meta-label">Score:</span> <span class="meta-accent">' + esc(sc) + ' / 10</span></div>';
+        if (Array.isArray(d.themes) && d.themes.length) {
+          html += '<div><span class="meta-label">Themes:</span> <span class="meta-accent">' + esc(d.themes.join(', ')) + '</span></div>';
+        }
+        var extLinks = [];
+        if (d.anilist_id) extLinks.push('<a href="https://anilist.co/anime/' + esc(d.anilist_id) + '" target="_blank" rel="noreferrer">AniList</a>');
+        if (d.mal_id) extLinks.push('<a href="https://myanimelist.net/anime/' + esc(d.mal_id) + '" target="_blank" rel="noreferrer">MyAnimeList</a>');
+        if (extLinks.length) {
+          html += '<div><span class="meta-label">External Links:</span> <span class="meta-accent">' + extLinks.join(', ') + '</span></div>';
+        }
+        html += '</div>';
+        if (Array.isArray(d.genres) && d.genres.length) {
+          html += '<div class="meta-genres">';
+          for (var gi = 0; gi < d.genres.length; gi++) {
+            html += '<span class="meta-genre-pill">' + esc(d.genres[gi]) + '</span>';
+          }
+          html += '</div>';
+        }
+        html += '</aside></div>';
+      } else if (state.detailTab === 'relations') {
+        var rels = Array.isArray(d.relations) ? d.relations : [];
+        if (state.detailRelatedLoading && !rels.length) {
+          html += renderLoadingBox('Loading related anime...');
+        } else if (!rels.length) {
+          html += '<div class="state-card">No related titles listed.</div>';
+        } else {
+          var groups = {};
+          for (var ri = 0; ri < rels.length; ri++) {
+            var rt = String(rels[ri].relation_type || 'OTHER').toUpperCase();
+            if (!groups[rt]) groups[rt] = [];
+            groups[rt].push(rels[ri]);
+          }
+          var keys = Object.keys(groups).sort(function (a, b) {
+            var ia = REL_ORDER.indexOf(a);
+            var ib = REL_ORDER.indexOf(b);
+            return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+          });
+          for (var ki = 0; ki < keys.length; ki++) {
+            var rk = keys[ki];
+            var list = groups[rk];
+            html += '<div class="rel-section"><div class="rel-head"><h2 class="rel-head-title">' + esc(rk) + '</h2></div><div class="rel-grid">';
+            for (var li = 0; li < list.length; li++) {
+              var rc = list[li];
+              var epStr = rc.episodes ? (' - ' + rc.episodes + ' Episode' + (rc.episodes === 1 ? '' : 's')) : '';
+              var stStr = rc.status ? (' (' + rc.status + ')') : '';
+              html += '<button type="button" class="rel-card" data-rel-idx="' + esc(rk + ':' + li) + '">'
+                + '<div class="rel-thumb">' + (rc.thumbnail_url ? '<img src="' + esc(rc.thumbnail_url) + '" alt="" loading="lazy" />' : '') + '</div>'
+                + '<div style="min-width:0;flex:1;">'
+                + '<div class="rel-title">' + esc(rc.title) + '</div>'
+                + '<div class="rel-line"><strong>' + esc(rc.type || 'TV') + '</strong>' + esc(epStr + stStr) + '</div>'
+                + (rc.season_label ? '<div class="rel-season">' + esc(rc.season_label) + '</div>' : '')
+                + '</div></button>';
+            }
+            html += '</div></div>';
+          }
+        }
+      } else {
+        var recs = Array.isArray(d.recommendations) ? d.recommendations : [];
+        if (state.detailRelatedLoading && !recs.length) {
+          html += renderLoadingBox('Loading recommendations...');
+        } else if (!recs.length) {
+          html += '<div class="state-card">No recommendations listed.</div>';
+        } else {
+          html += '<div class="rel-section"><div class="rel-head"><h2 class="rel-head-title">ANIME YOU MIGHT LIKE</h2></div><div class="rel-grid">';
+          for (var rci = 0; rci < recs.length; rci++) {
+            var rec = recs[rci];
+            var rEp = rec.episodes ? (' - ' + rec.episodes + ' Episode' + (rec.episodes === 1 ? '' : 's')) : '';
+            var rSt = rec.status ? (' (' + rec.status + ')') : '';
+            html += '<button type="button" class="rel-card" data-rec-idx="' + rci + '">'
+              + '<div class="rel-thumb">' + (rec.thumbnail_url ? '<img src="' + esc(rec.thumbnail_url) + '" alt="" loading="lazy" />' : '') + '</div>'
+              + '<div style="min-width:0;flex:1;">'
+              + '<div class="rel-title">' + esc(rec.title) + '</div>'
+              + '<div class="rel-line"><strong>' + esc(rec.type || 'TV') + '</strong>' + esc(rEp + rSt) + '</div>'
+              + (rec.season_label ? '<div class="rel-season">' + esc(rec.season_label) + '</div>' : '')
+              + '</div></button>';
+          }
+          html += '</div></div>';
+        }
+      }
+      html += '</div>';
+
+      // Full-Width Episodes Bar (#141414)
+      html += '<div class="ep-bar-wrap"><div class="container ep-bar">';
+      html += '<div class="ep-bar-left"><span class="ep-bar-title">Episodes (' + activeEps.length + ')</span>';
+      if (hasSub && hasDub) {
+        html += '<div class="joined-toggle">'
+          + '<button type="button" class="' + (state.detailMode === 'sub' ? 'active-accent' : '') + '" data-dmode="sub">Sub</button>'
+          + '<button type="button" class="' + (state.detailMode === 'dub' ? 'active-accent' : '') + '" data-dmode="dub">Dub</button>'
+          + '</div>';
+      }
+      html += '</div>';
+      html += '<div class="ep-bar-right">';
+      if (activeEps.length > 24) {
+        html += '<input type="text" id="detailEpFilter" class="ep-filter" placeholder="Ep #" value="' + esc(state.detailEpFilter) + '" />';
+      }
+      html += '<div class="joined-toggle">'
+        + '<button type="button" class="' + (state.detailSort === 'asc' ? 'active-dark' : '') + '" data-dsort="asc">asc</button>'
+        + '<button type="button" class="' + (state.detailSort === 'desc' ? 'active-dark' : '') + '" data-dsort="desc">desc</button>'
+        + '</div></div></div></div>';
+
+      // Episode 16:9 Snapshot Grid
+      html += '<div class="container" style="padding-top:20px;padding-bottom:40px;">';
+      if (!pageEps.length) {
+        html += '<div class="state-card">No episodes available' + (filterVal ? ' matching "' + esc(filterVal) + '"' : '') + '.</div>';
+      } else {
+        html += '<div class="grid-wide">';
+        for (var ei = 0; ei < pageEps.length; ei++) {
+          var epNo = pageEps[ei];
+          var snap = snapshots[epNo] || d.banner_url || d.thumbnail_url || '';
+          var isPosterCrop = !snapshots[epNo] && !d.banner_url;
+          var isNewest = isAiring && epNo === newestEp;
+          var isLast = lastEp && String(lastEp) === String(epNo);
+          html += '<button type="button" class="wide-card' + (isLast ? ' last-watched' : '') + '" data-play-ep="' + esc(epNo) + '">'
+            + (snap
+              ? '<img class="' + (isPosterCrop ? 'poster-crop' : '') + '" src="' + esc(snap) + '" alt="Episode ' + esc(epNo) + '" loading="lazy" />'
+              : '<div class="wide-fallback"></div>')
+            + '<div class="wide-grad"></div>'
+            + (isNewest ? '<span class="ep-new-badge">NEW</span>' : '')
+            + '<div class="wide-overlay">'
+            + '<span class="ep-dur-badge">' + esc(durStamp) + '</span>'
+            + '<span class="wide-ep">' + esc(epNo) + '</span>'
+            + '</div></button>';
+        }
+        html += '</div>';
+        html += renderPager(state.detailEpPage, epTotalPages, 'data-dep-page', true);
+      }
+      html += '</div>';
+
+      mainEl.innerHTML = html;
+
+      // Wire Detail Interactions
+      var bmBtn = document.getElementById('btnDetailBookmark');
+      if (bmBtn) {
+        bmBtn.addEventListener('click', function () {
+          toggleWatchlist(d);
+          renderDetailView();
+        });
+      }
+      mainEl.querySelectorAll('[data-dtab]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.detailTab = b.getAttribute('data-dtab');
+          renderDetailView();
+        });
+      });
+      mainEl.querySelectorAll('[data-dmode]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.detailMode = b.getAttribute('data-dmode');
+          state.detailEpPage = 1;
+          renderDetailView();
+        });
+      });
+      mainEl.querySelectorAll('[data-dsort]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.detailSort = b.getAttribute('data-dsort');
+          state.detailEpPage = 1;
+          renderDetailView();
+        });
+      });
+      var epInput = document.getElementById('detailEpFilter');
+      if (epInput) {
+        epInput.addEventListener('input', function () {
+          state.detailEpFilter = epInput.value;
+          state.detailEpPage = 1;
+          renderDetailView();
+          var ref = document.getElementById('detailEpFilter');
+          if (ref) { ref.focus(); ref.setSelectionRange(ref.value.length, ref.value.length); }
+        });
+      }
+      mainEl.querySelectorAll('[data-dep-page]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.detailEpPage = parseInt(b.getAttribute('data-dep-page'), 10) || 1;
+          renderDetailView();
+        });
+      });
+      mainEl.querySelectorAll('[data-play-ep]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var epNo = b.getAttribute('data-play-ep');
+          openPlayerView(d, epNo, state.detailMode);
+        });
+      });
+      mainEl.querySelectorAll('[data-rel-idx]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var parts = b.getAttribute('data-rel-idx').split(':');
+          var rType = parts[0];
+          var idx = parseInt(parts[1], 10);
+          var list = (d.relations || []).filter(function (x) { return String(x.relation_type || 'OTHER').toUpperCase() === rType; });
+          if (list[idx]) openRelatedCard(list[idx]);
+        });
+      });
+      mainEl.querySelectorAll('[data-rec-idx]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var idx = parseInt(b.getAttribute('data-rec-idx'), 10);
+          if (d.recommendations && d.recommendations[idx]) openRelatedCard(d.recommendations[idx]);
+        });
+      });
+    }
+
+    async function openDetail(id) {
+      if (!id) return;
+      destroyPlayer();
+      state.view = 'detail';
+      state.detailId = id;
+      state.detailData = null;
+      state.detailTab = 'summary';
+      state.detailMode = 'sub';
+      state.detailSort = 'desc';
+      state.detailEpPage = 1;
+      state.detailEpFilter = '';
+      state.detailRelatedLoading = false;
+      syncNavState();
+      window.scrollTo(0, 0);
+      mainEl.innerHTML = '<div class="container page-wrap">' + renderLoadingBox('Loading anime details...') + '</div>';
+      try {
+        var d = await apiGet('/api/anime/' + encodeURIComponent(id) + '?fast=1');
+        if (state.view !== 'detail' || state.detailId !== id) return;
+        state.detailData = d;
+        if (!d.episodes_sub_list || !d.episodes_sub_list.length) {
+          if (d.episodes_dub_list && d.episodes_dub_list.length) state.detailMode = 'dub';
+        }
+        renderDetailView();
+
+        // Background enrichment for relations/recommendations/banner if pending
+        if (d.enrichment_pending || (!d.relations || !d.relations.length)) {
+          state.detailRelatedLoading = true;
+          apiGet('/api/anime/' + encodeURIComponent(id) + '/related?title=' + encodeURIComponent(d.title || ''))
+            .then(function (en) {
+              state.detailRelatedLoading = false;
+              if (state.view !== 'detail' || !state.detailData || state.detailData.id !== id) return;
+              if (en) {
+                if (en.banner_url && !state.detailData.banner_url) state.detailData.banner_url = en.banner_url;
+                if (en.synopsis && !state.detailData.synopsis) state.detailData.synopsis = en.synopsis;
+                if (Array.isArray(en.relations) && en.relations.length) state.detailData.relations = en.relations;
+                if (Array.isArray(en.recommendations) && en.recommendations.length) state.detailData.recommendations = en.recommendations;
+                if (Array.isArray(en.genres) && en.genres.length && (!state.detailData.genres || !state.detailData.genres.length)) state.detailData.genres = en.genres;
+                if (Array.isArray(en.studios) && en.studios.length && (!state.detailData.studios || !state.detailData.studios.length)) state.detailData.studios = en.studios;
+                if (en.anilist_id && !state.detailData.anilist_id) state.detailData.anilist_id = en.anilist_id;
+                if (en.mal_id && !state.detailData.mal_id) state.detailData.mal_id = en.mal_id;
+                renderDetailView();
+              }
+            })
+            .catch(function () { state.detailRelatedLoading = false; });
+        }
+      } catch (e) {
+        mainEl.innerHTML = '<div class="container page-wrap">'
+          + renderErrorCard(e.message || 'Failed to load anime details.', 'id="retryDetail"') + '</div>';
+        var rb = document.getElementById('retryDetail');
+        if (rb) rb.addEventListener('click', function () { openDetail(id); });
+      }
+    }
+
+    // ==================== INLINE VIDEO PLAYER VIEW ====================
+    function parseVttTime(raw) {
+      var s = String(raw || '').trim().replace(',', '.');
+      var parts = s.split(':').map(Number);
+      if (parts.some(function (n) { return !isFinite(n); })) return NaN;
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return NaN;
+    }
+
+    function parseWebVtt(rawText) {
+      var text = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      var blocks = text.split(/\n\s*\n+/);
+      var out = [];
+      for (var i = 0; i < blocks.length; i++) {
+        var lines = blocks[i].split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+        if (!lines.length) continue;
+        if (/^(WEBVTT|NOTE|STYLE|REGION)\b/i.test(lines[0])) continue;
+        var timeIdx = -1;
+        for (var j = 0; j < lines.length; j++) {
+          if (lines[j].indexOf('-->') !== -1) { timeIdx = j; break; }
+        }
+        if (timeIdx === -1) continue;
+        var m = lines[timeIdx].match(/([\d:.]+)\s*-->\s*([\d:.]+)/);
+        if (!m) continue;
+        var start = parseVttTime(m[1]);
+        var end = parseVttTime(m[2]);
+        if (!isFinite(start) || !isFinite(end) || end <= start) continue;
+        var bodyLines = lines.slice(timeIdx + 1)
+          .map(function (l) {
+            return l
+              .replace(/<\/?(c|v|b|u|ruby|rt|lang)[^>]*>/gi, '')
+              .replace(/\{\\[^}]+\}/g, '')
+              .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+              .trim();
+          })
+          .filter(Boolean);
+        if (!bodyLines.length) continue;
+        out.push({ start: start, end: end, lines: bodyLines });
+      }
+      out.sort(function (a, b) { return a.start - b.start; });
+      return out;
+    }
+
+    function destroyPlayer() {
+      player.reqId++;
+      if (player.hls) {
+        try { player.hls.destroy(); } catch (e) {}
+        player.hls = null;
+      }
+      var vid = document.getElementById('aeroVideo');
+      if (vid) {
+        if (player.vfcId != null && typeof vid.cancelVideoFrameCallback === 'function') {
+          try { vid.cancelVideoFrameCallback(player.vfcId); } catch (e) {}
+        }
+        try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e) {}
+      }
+      if (player.rafId != null) {
+        cancelAnimationFrame(player.rafId);
+        player.rafId = null;
+      }
+      if (player.resizeObs) {
+        try { player.resizeObs.disconnect(); } catch (e) {}
+        player.resizeObs = null;
+      }
+      player.vfcId = null;
+      player.cues = [];
+      player.lastCueSig = '';
+      player.openMenu = null;
+      player.buffering = false;
+      player.needsTap = false;
+    }
+
+    function updateVideoFrameFit() {
+      var stage = document.getElementById('playerStage');
+      var frame = document.getElementById('videoFrame');
+      var vid = document.getElementById('aeroVideo');
+      if (!stage || !frame || !vid) return;
+      var sw = stage.clientWidth;
+      var sh = stage.clientHeight;
+      if (!sw || !sh) return;
+      var vw = vid.videoWidth || 16;
+      var vh = vid.videoHeight || 9;
+      var ratio = vw / vh;
+      var fw = sw;
+      var fh = sw / ratio;
+      if (fh > sh) {
+        fh = sh;
+        fw = sh * ratio;
+      }
+      frame.style.width = Math.round(fw) + 'px';
+      frame.style.height = Math.round(fh) + 'px';
+      renderSubtitleOverlayNow();
+    }
+
+    function renderSubtitleOverlayNow() {
+      var ov = document.getElementById('subOverlay');
+      var box = document.getElementById('subBox');
+      var vid = document.getElementById('aeroVideo');
+      var frame = document.getElementById('videoFrame');
+      if (!ov || !box || !vid) return;
+
+      if (!player.subEnabled || !player.cues.length || player.status !== 'ready') {
+        ov.classList.remove('visible');
+        if (player.lastCueSig !== '') { box.innerHTML = ''; player.lastCueSig = ''; }
+        return;
+      }
+      var t = vid.currentTime - player.subOffset;
+      var active = [];
+      for (var i = 0; i < player.cues.length; i++) {
+        var c = player.cues[i];
+        if (t >= c.start && t <= c.end) active.push(c);
+        else if (c.start > t + 1) break;
+      }
+      if (!active.length) {
+        ov.classList.remove('visible');
+        if (player.lastCueSig !== '') { box.innerHTML = ''; player.lastCueSig = ''; }
+        return;
+      }
+      var sig = active.map(function (c) { return c.start + ':' + c.lines.join('|'); }).join('||') + '@' + player.subSize;
+      ov.classList.add('visible');
+      if (sig === player.lastCueSig) return;
+      player.lastCueSig = sig;
+
+      var fh = (frame && frame.clientHeight) ? frame.clientHeight : 360;
+      var mult = player.subSize === 'sm' ? 0.044 : (player.subSize === 'lg' ? 0.068 : 0.055);
+      var fontSize = Math.max(14, Math.min(44, Math.round(fh * mult)));
+      var strokePx = Math.max(2, Math.round(fontSize * 0.14 * 10) / 10);
+      box.style.fontSize = fontSize + 'px';
+
+      var html = '';
+      for (var a = 0; a < active.length; a++) {
+        for (var l = 0; l < active[a].lines.length; l++) {
+          var rawLine = active[a].lines[l];
+          var isItalic = /<i>/i.test(rawLine);
+          var clean = rawLine.replace(/<\/?i>/gi, '');
+          var cls = isItalic ? ' sub-italic' : '';
+          html += '<span class="sub-line-wrap' + cls + '">'
+            + '<span class="sub-stroke" style="-webkit-text-stroke-width:' + strokePx + 'px;" aria-hidden="true">' + esc(clean) + '</span>'
+            + '<span class="sub-fill">' + esc(clean) + '</span>'
+            + '</span>';
+        }
+      }
+      box.innerHTML = html;
+    }
+
+    function updatePlayerOverlays() {
+      var loadOv = document.getElementById('stageLoading');
+      var tapOv = document.getElementById('stageTap');
+      var errOv = document.getElementById('stageError');
+      var errTxt = document.getElementById('stageErrText');
+      var loadTxt = document.getElementById('stageLoadText');
+
+      var showSpinner = player.status === 'loading' || (player.status === 'ready' && player.buffering && !player.needsTap);
+      if (loadOv) {
+        loadOv.className = 'stage-overlay ' + (player.status === 'loading' ? 'loading-bg' : 'buffering-bg') + (showSpinner ? ' show' : '');
+      }
+      if (loadTxt) {
+        loadTxt.textContent = player.status === 'loading' ? 'Loading stream...' : 'Buffering...';
+      }
+      if (tapOv) {
+        if (player.needsTap && player.status === 'ready') tapOv.classList.add('show');
+        else tapOv.classList.remove('show');
+      }
+      if (errOv) {
+        if (player.status === 'error') {
+          errOv.classList.add('show');
+          if (errTxt) errTxt.textContent = player.errorMsg || 'Failed to load stream.';
+        } else {
+          errOv.classList.remove('show');
+        }
+      }
+    }
+
+    function startFrameSyncLoop() {
+      var vid = document.getElementById('aeroVideo');
+      if (!vid) return;
+
+      function onFrame() {
+        if (state.view !== 'play') return;
+        renderSubtitleOverlayNow();
+        if (typeof vid.requestVideoFrameCallback === 'function') {
+          player.vfcId = vid.requestVideoFrameCallback(onFrame);
+        }
+      }
+      if (typeof vid.requestVideoFrameCallback === 'function') {
+        player.vfcId = vid.requestVideoFrameCallback(onFrame);
+      }
+
+      function tick() {
+        if (state.view !== 'play') return;
+        renderSubtitleOverlayNow();
+        if (player.status === 'ready' && !vid.paused && !vid.ended && !player.needsTap) {
+          var ct = vid.currentTime;
+          if (Math.abs(ct - player.lastTime) < 0.001) {
+            player.stallFrames++;
+            if (player.stallFrames >= 24 && !player.buffering) {
+              player.buffering = true;
+              updatePlayerOverlays();
+            }
+          } else {
+            player.lastTime = ct;
+            player.stallFrames = 0;
+            if (player.buffering) {
+              player.buffering = false;
+              updatePlayerOverlays();
+            }
+          }
+        } else {
+          player.stallFrames = 0;
+        }
+        player.rafId = requestAnimationFrame(tick);
+      }
+      player.rafId = requestAnimationFrame(tick);
+    }
+
+    function rewriteOrigin(rawUrl, newOrigin) {
+      try {
+        var u = new URL(rawUrl);
+        var o = new URL(newOrigin);
+        u.protocol = o.protocol;
+        u.host = o.host;
+        return u.toString();
+      } catch (e) {
+        return rawUrl;
+      }
+    }
+
+    async function loadSubtitleTrack(idx) {
+      player.subIdx = idx;
+      player.cues = [];
+      player.lastCueSig = '';
+      renderSubtitleOverlayNow();
+      var tr = player.subtitles[idx];
+      if (!tr) return;
+      var urls = [];
+      var preferProxy = !player.directPreferred;
+      if (preferProxy && tr.proxy_url) urls.push(tr.proxy_url);
+      if (tr.direct_url) {
+        urls.push(tr.direct_url);
+        var hosts = Array.isArray(player.edgeHosts) ? player.edgeHosts : [];
+        for (var h = 0; h < hosts.length; h++) {
+          var alt = rewriteOrigin(tr.direct_url, hosts[h]);
+          if (urls.indexOf(alt) === -1) urls.push(alt);
+        }
+      }
+      if (!preferProxy && tr.proxy_url && urls.indexOf(tr.proxy_url) === -1) urls.push(tr.proxy_url);
+      for (var i = 0; i < urls.length; i++) {
+        try {
+          var res = await fetch(urls[i]);
+          if (!res.ok) continue;
+          var txt = await res.text();
+          if (txt && txt.indexOf('-->') !== -1) {
+            player.cues = parseWebVtt(txt);
+            renderSubtitleOverlayNow();
+            return;
+          }
+        } catch (e) {}
+      }
+    }
+
+    function applyHlsQualityLevel(qVal) {
+      player.quality = qVal;
+      var hls = player.hls;
+      if (!hls || !hls.levels || !hls.levels.length) return;
+      if (qVal === 'auto') {
+        if (player.lowData) {
+          var lowIdx = 0;
+          for (var i = 0; i < hls.levels.length; i++) {
+            if ((hls.levels[i].height || 0) <= 480) lowIdx = i;
+          }
+          hls.autoLevelCapping = lowIdx;
+          hls.currentLevel = -1;
+        } else {
+          hls.autoLevelCapping = -1;
+          hls.currentLevel = -1;
+        }
+      } else {
+        var targetH = parseInt(String(qVal).replace(/p$/i, ''), 10);
+        var bestIdx = -1;
+        var bestDiff = 99999;
+        for (var j = 0; j < hls.levels.length; j++) {
+          var diff = Math.abs((hls.levels[j].height || 0) - targetH);
+          if (diff < bestDiff) { bestDiff = diff; bestIdx = j; }
+        }
+        if (bestIdx !== -1) {
+          hls.autoLevelCapping = -1;
+          hls.currentLevel = bestIdx;
+        }
+      }
+      renderPlayerControls();
+    }
+
+    function mountEmbedFallback(embedUrl) {
+      var stage = document.getElementById('playerStage');
+      if (!stage || !embedUrl) return;
+      if (player.hls) {
+        try { player.hls.destroy(); } catch (e) {}
+        player.hls = null;
+      }
+      player.status = 'ready';
+      player.buffering = false;
+      player.needsTap = false;
+      updatePlayerOverlays();
+      stage.innerHTML = '<iframe src="' + esc(embedUrl) + '" style="width:100%;height:100%;border:0;background:#000;" allowfullscreen allow="autoplay; fullscreen; encrypted-media"></iframe>';
+    }
+
+    function attachHlsCandidates(candidates, embedUrl, reqId) {
+      var vid = document.getElementById('aeroVideo');
+      if (!vid) return;
+      var candIdx = 0;
+      var watchdog = null;
+
+      function clearWd() {
+        if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+      }
+
+      function tryNext(errMsg) {
+        if (reqId !== player.reqId) return;
+        clearWd();
+        if (player.hls) {
+          try { player.hls.destroy(); } catch (e) {}
+          player.hls = null;
+        }
+        candIdx++;
+        if (candIdx < candidates.length) {
+          mountOne(candIdx);
+          return;
+        }
+        if (embedUrl) {
+          mountEmbedFallback(embedUrl);
+          return;
+        }
+        player.status = 'error';
+        player.errorMsg = errMsg || 'Playback error: unable to load stream.';
+        updatePlayerOverlays();
+      }
+
+      function mountOne(idx) {
+        if (reqId !== player.reqId) return;
+        var cand = candidates[idx];
+        if (!cand) { tryNext('No stream candidates available.'); return; }
+
+        if (window.Hls && window.Hls.isSupported()) {
+          clearWd();
+          watchdog = setTimeout(function () {
+            if (reqId === player.reqId && player.status === 'loading') {
+              tryNext('Stream timed out while connecting.');
+            }
+          }, 10000);
+
+          var hlsCfg = {
+            enableWorker: true,
+            lowLatencyMode: false,
+            maxBufferLength: player.lowData ? 14 : 24,
+            maxMaxBufferLength: player.lowData ? 24 : 45,
+            startLevel: player.lowData ? 0 : -1,
+            manifestLoadingTimeOut: 8500,
+            manifestLoadingMaxRetry: 1,
+            levelLoadingTimeOut: 8500,
+            levelLoadingMaxRetry: 1
+          };
+          if (cand.direct) {
+            hlsCfg.xhrSetup = function (xhr, reqUrl) {
+              xhr.withCredentials = false;
+              if (cand.edgeOrigin) {
+                var rw = rewriteOrigin(reqUrl, cand.edgeOrigin);
+                if (rw !== reqUrl) xhr.open('GET', rw, true);
+              }
+            };
+          }
+          var hls = new window.Hls(hlsCfg);
+          player.hls = hls;
+          hls.loadSource(cand.url);
+          hls.attachMedia(vid);
+
+          hls.on(window.Hls.Events.MANIFEST_PARSED, function (_ev, data) {
+            if (reqId !== player.reqId) return;
+            clearWd();
+            if ((!player.variants || !player.variants.length) && data && data.levels && data.levels.length) {
+              player.variants = data.levels
+                .map(function (lv) {
+                  var h = lv.height || 0;
+                  var mbps = lv.bitrate ? Math.round((lv.bitrate / 1000000) * 100) / 100 : null;
+                  var mbm = lv.bitrate ? Math.round(((lv.bitrate / 8) * 60 / 1048576) * 10) / 10 : null;
+                  return { quality: h ? (h + 'p') : 'Auto', height: h, estimated_mbps: mbps, estimated_mb_per_min: mbm };
+                })
+                .sort(function (a, b) { return (b.height || 0) - (a.height || 0); });
+            }
+            applyHlsQualityLevel(player.quality);
+            player.status = 'ready';
+            updatePlayerOverlays();
+            renderPlayerControls();
+            var p = vid.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(function () {
+                player.needsTap = true;
+                updatePlayerOverlays();
+              });
+            }
+          });
+
+          hls.on(window.Hls.Events.LEVEL_SWITCHED, function (_ev, data) {
+            if (reqId !== player.reqId) return;
+            var lv = hls.levels && hls.levels[data.level];
+            if (lv) {
+              player.activeHeight = lv.height || null;
+              player.activeMbps = lv.bitrate ? (lv.bitrate / 1000000).toFixed(1) : null;
+              renderPlayerControls();
+            }
+          });
+
+          var netRetries = 0;
+          hls.on(window.Hls.Events.ERROR, function (_ev, data) {
+            if (reqId !== player.reqId) return;
+            if (!data || !data.fatal) return;
+            if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
+              var isManifestFail = data.details === window.Hls.ErrorDetails.MANIFEST_LOAD_ERROR
+                || data.details === window.Hls.ErrorDetails.MANIFEST_LOAD_TIMEOUT
+                || data.details === window.Hls.ErrorDetails.LEVEL_LOAD_ERROR;
+              if (isManifestFail || netRetries >= 1) {
+                tryNext('Network error (' + (data.details || 'blocked') + ').');
+              } else {
+                netRetries++;
+                hls.startLoad();
+              }
+            } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
+              hls.recoverMediaError();
+            } else {
+              tryNext('Playback error (' + (data.details || 'stream failed') + ').');
+            }
+          });
+        } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
+          vid.src = cand.url;
+          vid.addEventListener('loadedmetadata', function onMeta() {
+            vid.removeEventListener('loadedmetadata', onMeta);
+            if (reqId !== player.reqId) return;
+            player.status = 'ready';
+            updatePlayerOverlays();
+            var p = vid.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(function () { player.needsTap = true; updatePlayerOverlays(); });
+            }
+          });
+          vid.addEventListener('error', function onErr() {
+            vid.removeEventListener('error', onErr);
+            tryNext('Native HLS playback failed.');
+          });
+        } else {
+          if (embedUrl) mountEmbedFallback(embedUrl);
+          else {
+            player.status = 'error';
+            player.errorMsg = 'HLS playback is not supported in this browser.';
+            updatePlayerOverlays();
+          }
+        }
+      }
+
+      mountOne(0);
+    }
+
+    async function loadEpisodeStream() {
+      if (!state.playCtx) return;
+      var ctx = state.playCtx;
+      var reqId = ++player.reqId;
+      player.status = 'loading';
+      player.errorMsg = '';
+      player.buffering = false;
+      player.needsTap = false;
+      player.activeHeight = null;
+      player.activeMbps = null;
+      player.cues = [];
+      player.subtitles = [];
+      player.variants = [];
+      player.edgeHosts = [];
+      player.lastCueSig = '';
+      updatePlayerOverlays();
+      renderSubtitleOverlayNow();
+      renderPlayerControls();
+      recordWatchedEp(ctx.anime, ctx.epNo);
+
+      try {
+        var qs = 'show_id=' + encodeURIComponent(ctx.anime.id)
+          + '&ep_no=' + encodeURIComponent(ctx.epNo)
+          + '&mode=' + encodeURIComponent(player.mode)
+          + '&quality=' + encodeURIComponent(player.quality);
+        var data = await apiGet('/api/episode-url?' + qs);
+        if (reqId !== player.reqId) return;
+        player.variants = Array.isArray(data.variants) ? data.variants : [];
+        player.subtitles = Array.isArray(data.subtitles) ? data.subtitles : [];
+        player.availableModes = Array.isArray(data.available_modes) && data.available_modes.length ? data.available_modes : [player.mode];
+        player.source = data.source || 'Kwik';
+        player.playUrl = data.master_play_url || data.play_url || '';
+        player.edgeHosts = Array.isArray(data.edge_hosts) ? data.edge_hosts : [];
+        var embedUrl = data.embed_url || '';
+
+        if (player.subtitles.length) {
+          var defIdx = 0;
+          for (var i = 0; i < player.subtitles.length; i++) {
+            if (player.subtitles[i].is_default || /eng/i.test(player.subtitles[i].label || player.subtitles[i].lang || '')) {
+              defIdx = i; break;
+            }
+          }
+          loadSubtitleTrack(defIdx);
+        }
+        renderPlayerControls();
+
+        var candidates = [];
+        if (data.direct_preferred && data.episode_url) {
+          candidates.push({ url: data.episode_url, direct: true });
+          for (var h = 0; h < player.edgeHosts.length; h++) {
+            var altUrl = rewriteOrigin(data.episode_url, player.edgeHosts[h]);
+            var dup = candidates.some(function (c) { return c.url === altUrl; });
+            if (!dup) candidates.push({ url: altUrl, direct: true, edgeOrigin: player.edgeHosts[h] });
+          }
+        }
+        if (player.playUrl && !candidates.some(function (c) { return c.url === player.playUrl; })) {
+          candidates.push({ url: player.playUrl, direct: false });
+        }
+
+        if (!candidates.length && embedUrl) {
+          mountEmbedFallback(embedUrl);
+        } else {
+          attachHlsCandidates(candidates, embedUrl, reqId);
+        }
+      } catch (e) {
+        if (reqId !== player.reqId) return;
+        player.status = 'error';
+        player.errorMsg = e.message || 'Could not resolve playable stream.';
+        updatePlayerOverlays();
+        renderPlayerControls();
+      }
+    }
+
+    function renderPlayerControls() {
+      var wrap = document.getElementById('playerControlsWrap');
+      var utilWrap = document.getElementById('playerUtilWrap');
+      if (!wrap || !utilWrap || !state.playCtx) return;
+
+      var ctx = state.playCtx;
+      var anime = ctx.anime;
+      var eps = player.mode === 'dub'
+        ? (anime.episodes_dub_list || anime.episodes_sub_list || []).map(String)
+        : (anime.episodes_sub_list || anime.episodes_dub_list || []).map(String);
+      if (!eps.length) eps = [String(ctx.epNo)];
+      eps.sort(function (a, b) { return (parseFloat(a) || 0) - (parseFloat(b) || 0); });
+      var epIdx = eps.indexOf(String(ctx.epNo));
+      var prevEp = epIdx > 0 ? eps[epIdx - 1] : null;
+      var nextEp = epIdx >= 0 && epIdx < eps.length - 1 ? eps[epIdx + 1] : null;
+
+      var hasSub = (anime.episodes_sub_list && anime.episodes_sub_list.length > 0) || player.availableModes.indexOf('sub') !== -1;
+      var hasDub = (anime.episodes_dub_list && anime.episodes_dub_list.length > 0) || player.availableModes.indexOf('dub') !== -1;
+
+      var audioLabel = player.mode === 'dub' ? 'English Dub' : 'Japanese Sub';
+      var qualLabel = player.quality === 'auto'
+        ? ('Auto' + (player.activeHeight ? ' (' + player.activeHeight + 'p)' : ''))
+        : player.quality;
+      var fansubLabel = (player.source ? player.source : 'Kwik') + ' · ' + qualLabel + (player.lowData ? ' · Eco' : '');
+
+      var html = '<div class="ctrl-block">';
+      // Row 1: Kwik/Audio + Episode N
+      html += '<div class="ctrl-row-2">';
+      html += '<div class="ctrl-cell ctrl-cell-left">'
+        + '<button type="button" class="ctrl-trigger" data-menu="kwik">'
+        + '<span>' + esc(audioLabel) + '</span><span class="ctrl-caret">&#9662;</span>'
+        + '</button>'
+        + '<div class="ctrl-menu' + (player.openMenu === 'kwik' ? ' open' : '') + '">'
+        + '<div class="ctrl-menu-head">Audio Track</div>'
+        + '<button type="button" class="ctrl-opt' + (player.mode === 'sub' ? ' active' : '') + '" data-set-mode="sub"' + (!hasSub ? ' disabled' : '') + '>Japanese Audio (Sub)</button>'
+        + '<button type="button" class="ctrl-opt' + (player.mode === 'dub' ? ' active' : '') + '" data-set-mode="dub"' + (!hasDub ? ' disabled' : '') + '>English Audio (Dub)</button>'
+        + '</div></div>';
+
+      html += '<div class="ctrl-cell">'
+        + '<button type="button" class="ctrl-trigger" data-menu="ep">'
+        + '<span>Episode ' + esc(ctx.epNo) + '</span><span class="ctrl-caret">&#9662;</span>'
+        + '</button>'
+        + '<div class="ctrl-menu scrollable' + (player.openMenu === 'ep' ? ' open' : '') + '">'
+        + '<div class="ctrl-menu-head">Select Episode (' + eps.length + ')</div>';
+      for (var ei = 0; ei < eps.length; ei++) {
+        var epItem = eps[ei];
+        html += '<button type="button" class="ctrl-opt' + (epItem === String(ctx.epNo) ? ' active' : '') + '" data-jump-ep="' + esc(epItem) + '">Episode ' + esc(epItem) + '</button>';
+      }
+      html += '</div></div></div>';
+
+      // Row 2: Fansub · Quality
+      html += '<div class="ctrl-row-full">'
+        + '<button type="button" class="ctrl-trigger" data-menu="quality">'
+        + '<span>' + esc(fansubLabel) + '</span><span class="ctrl-caret">&#9662;</span>'
+        + '</button>'
+        + '<div class="ctrl-menu' + (player.openMenu === 'quality' ? ' open' : '') + '">'
+        + '<div class="ctrl-menu-head">Video Quality</div>'
+        + '<button type="button" class="ctrl-opt' + (player.quality === 'auto' ? ' active' : '') + '" data-set-qual="auto">Auto Adaptive'
+        + (player.activeHeight ? '<span class="ctrl-opt-sub">(' + player.activeHeight + 'p)</span>' : '') + '</button>';
+      for (var vi = 0; vi < player.variants.length; vi++) {
+        var v = player.variants[vi];
+        var qKey = v.height ? (v.height + 'p') : v.quality;
+        var mbm = v.estimated_mb_per_min ? ('~' + v.estimated_mb_per_min + ' MB/m') : '';
+        html += '<button type="button" class="ctrl-opt' + (player.quality === qKey ? ' active' : '') + '" data-set-qual="' + esc(qKey) + '">'
+          + esc(qKey) + (mbm ? '<span class="ctrl-opt-sub">' + esc(mbm) + '</span>' : '') + '</button>';
+      }
+      html += '</div></div>';
+
+      // Row 3: Download & Low Data
+      var baseDl = '/api/download?show_id=' + encodeURIComponent(anime.id) + '&ep_no=' + encodeURIComponent(ctx.epNo) + '&mode=' + encodeURIComponent(player.mode);
+      var vlcUrl = '/api/play?show_id=' + encodeURIComponent(anime.id) + '&ep_no=' + encodeURIComponent(ctx.epNo) + '&mode=' + encodeURIComponent(player.mode) + '&quality=' + encodeURIComponent(player.quality);
+      html += '<div class="ctrl-row-full">'
+        + '<button type="button" class="ctrl-trigger" data-menu="download">'
+        + '<span>Download</span><span class="ctrl-caret">&#9662;</span>'
+        + '</button>'
+        + '<div class="ctrl-menu' + (player.openMenu === 'download' ? ' open' : '') + '">'
+        + '<div class="ctrl-menu-head">Download &amp; Data Options</div>';
+      if (player.variants.length) {
+        for (var di = 0; di < player.variants.length; di++) {
+          var dv = player.variants[di];
+          var dq = dv.height ? (dv.height + 'p') : dv.quality;
+          var dMbm = dv.estimated_mb_per_min ? (' ~' + dv.estimated_mb_per_min + ' MB/m') : '';
+          html += '<a class="ctrl-opt" href="' + esc(baseDl + '&quality=' + encodeURIComponent(dq)) + '" download>Download ' + esc(dq)
+            + (dMbm ? '<span class="ctrl-opt-sub">' + esc(dMbm) + '</span>' : '') + '</a>';
+        }
+      } else {
+        html += '<a class="ctrl-opt" href="' + esc(baseDl + '&quality=auto') + '" download>Download Stream (M3U8)</a>';
+      }
+      html += '<a class="ctrl-opt" href="' + esc(vlcUrl) + '" target="_blank" rel="noreferrer">Open M3U8 in VLC / MX Player</a>';
+      html += '<button type="button" class="ctrl-opt' + (player.lowData ? ' active' : '') + '" id="btnToggleLowData">Low Data Mode: ' + (player.lowData ? 'ON (480p Cap)' : 'OFF') + '</button>';
+      html += '</div></div>';
+      html += '</div>';
+      wrap.innerHTML = html;
+
+      // Utility Strip
+      var vid = document.getElementById('aeroVideo');
+      var isMuted = vid ? vid.muted : false;
+      var isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      var syncText = (player.subOffset > 0 ? '+' : '') + player.subOffset.toFixed(1) + 's';
+      var bitrateTxt = player.activeHeight ? (player.activeHeight + 'p' + (player.activeMbps ? ' · ' + player.activeMbps + ' Mbps' : '')) : '';
+
+      var uHtml = '<div class="util-strip"><div class="util-group">';
+      uHtml += '<button type="button" class="util-btn" id="btnPrevEp"' + (!prevEp ? ' disabled' : '') + '>&larr; Prev</button>';
+      uHtml += '<button type="button" class="util-btn" id="btnNextEp"' + (!nextEp ? ' disabled' : '') + '>Next &rarr;</button>';
+      uHtml += '<button type="button" class="util-btn' + (isMuted ? ' on' : '') + '" id="btnMute">' + (isMuted ? 'Muted' : 'Sound') + '</button>';
+      if (bitrateTxt) uHtml += '<span class="font-mono" style="font-size:11px;color:#71717a;padding:0 4px;">' + esc(bitrateTxt) + '</span>';
+      uHtml += '</div><div class="util-group">';
+      uHtml += '<button type="button" class="util-btn' + (player.subEnabled ? ' on' : '') + '" id="btnToggleSub">CC: ' + (player.subEnabled ? 'ON' : 'OFF') + '</button>';
+      if (player.subtitles.length) {
+        uHtml += '<select class="util-select" id="selSubTrack" aria-label="Subtitle language">';
+        for (var si = 0; si < player.subtitles.length; si++) {
+          var st = player.subtitles[si];
+          uHtml += '<option value="' + si + '"' + (si === player.subIdx ? ' selected' : '') + '>' + esc(st.label || st.lang || ('Track ' + (si + 1))) + '</option>';
+        }
+        uHtml += '</select>';
+      }
+      uHtml += '<button type="button" class="util-btn" id="btnSubSize">' + player.subSize.toUpperCase() + '</button>';
+      uHtml += '<div class="sync-box" title="Subtitle timing sync">'
+        + '<button type="button" id="btnSyncMinus">&minus;</button>'
+        + '<span class="sync-val' + (player.subOffset !== 0 ? ' shifted' : '') + '" id="btnSyncReset">' + esc(syncText) + '</span>'
+        + '<button type="button" id="btnSyncPlus">+</button></div>';
+      uHtml += '<button type="button" class="util-btn accent" id="btnFullscreen">' + (isFs ? 'Exit' : 'Full') + '</button>';
+      uHtml += '</div></div>';
+      utilWrap.innerHTML = uHtml;
+
+      // Wire 3-row menu triggers & options
+      wrap.querySelectorAll('[data-menu]').forEach(function (btn) {
+        btn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var m = btn.getAttribute('data-menu');
+          player.openMenu = (player.openMenu === m) ? null : m;
+          renderPlayerControls();
+        });
+      });
+      wrap.querySelectorAll('[data-set-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var m = btn.getAttribute('data-set-mode');
+          player.openMenu = null;
+          if (m !== player.mode) {
+            player.mode = m;
+            loadEpisodeStream();
+          } else {
+            renderPlayerControls();
+          }
+        });
+      });
+      wrap.querySelectorAll('[data-jump-ep]').forEach(function (btn) {
+        btn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var ep = btn.getAttribute('data-jump-ep');
+          player.openMenu = null;
+          if (String(ep) !== String(ctx.epNo)) {
+            openPlayerView(anime, ep, player.mode);
+          } else {
+            renderPlayerControls();
+          }
+        });
+      });
+      wrap.querySelectorAll('[data-set-qual]').forEach(function (btn) {
+        btn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var q = btn.getAttribute('data-set-qual');
+          player.openMenu = null;
+          applyHlsQualityLevel(q);
+        });
+      });
+      var ldBtn = document.getElementById('btnToggleLowData');
+      if (ldBtn) {
+        ldBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          player.lowData = !player.lowData;
+          player.openMenu = null;
+          applyHlsQualityLevel(player.quality);
+        });
+      }
+
+      // Wire Utility Strip
+      var prevB = document.getElementById('btnPrevEp');
+      if (prevB && prevEp) prevB.addEventListener('click', function () { openPlayerView(anime, prevEp, player.mode); });
+      var nextB = document.getElementById('btnNextEp');
+      if (nextB && nextEp) nextB.addEventListener('click', function () { openPlayerView(anime, nextEp, player.mode); });
+      var muteB = document.getElementById('btnMute');
+      if (muteB) {
+        muteB.addEventListener('click', function () {
+          var v = document.getElementById('aeroVideo');
+          if (v) { v.muted = !v.muted; renderPlayerControls(); }
+        });
+      }
+      var subB = document.getElementById('btnToggleSub');
+      if (subB) {
+        subB.addEventListener('click', function () {
+          player.subEnabled = !player.subEnabled;
+          saveSubPrefs();
+          renderSubtitleOverlayNow();
+          renderPlayerControls();
+        });
+      }
+      var subSel = document.getElementById('selSubTrack');
+      if (subSel) {
+        subSel.addEventListener('change', function () {
+          loadSubtitleTrack(parseInt(subSel.value, 10) || 0);
+        });
+      }
+      var sizeB = document.getElementById('btnSubSize');
+      if (sizeB) {
+        sizeB.addEventListener('click', function () {
+          player.subSize = player.subSize === 'sm' ? 'md' : (player.subSize === 'md' ? 'lg' : 'sm');
+          saveSubPrefs();
+          player.lastCueSig = '';
+          renderSubtitleOverlayNow();
+          renderPlayerControls();
+        });
+      }
+      var sMin = document.getElementById('btnSyncMinus');
+      if (sMin) sMin.addEventListener('click', function () {
+        player.subOffset = Math.round((player.subOffset - 0.5) * 10) / 10;
+        saveSubPrefs();
+        renderSubtitleOverlayNow();
+        renderPlayerControls();
+      });
+      var sPls = document.getElementById('btnSyncPlus');
+      if (sPls) sPls.addEventListener('click', function () {
+        player.subOffset = Math.round((player.subOffset + 0.5) * 10) / 10;
+        saveSubPrefs();
+        renderSubtitleOverlayNow();
+        renderPlayerControls();
+      });
+      var sRst = document.getElementById('btnSyncReset');
+      if (sRst) sRst.addEventListener('click', function () {
+        player.subOffset = 0;
+        saveSubPrefs();
+        renderSubtitleOverlayNow();
+        renderPlayerControls();
+      });
+      var fsB = document.getElementById('btnFullscreen');
+      if (fsB) {
+        fsB.addEventListener('click', function () {
+          var stage = document.getElementById('playerStage');
+          if (!stage) return;
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            if (document.exitFullscreen) document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } else {
+            if (stage.requestFullscreen) stage.requestFullscreen();
+            else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
+          }
+        });
+      }
+    }
+
+    function openPlayerView(anime, epNo, mode) {
+      destroyPlayer();
+      state.view = 'play';
+      state.playCtx = { anime: anime, epNo: String(epNo) };
+      player.mode = mode || 'sub';
+      player.quality = 'auto';
+      syncNavState();
+      window.scrollTo(0, 0);
+
+      var epTotal = Math.max(
+        (anime.episodes_sub_list || []).length,
+        (anime.episodes_dub_list || []).length,
+        Number(anime.episodes_sub) || 0
+      );
+      var seas = fmtSeason(anime.season);
+      var metaLine = (anime.type || 'TV')
+        + (epTotal > 0 ? (' - ' + epTotal + ' Episode' + (epTotal === 1 ? '' : 's')) : '')
+        + (anime.status ? (' (' + anime.status + ')') : '');
+
+      var html = '<div class="player-view">';
+      // 16:9 Stage
+      html += '<div id="playerStage" class="player-stage">';
+      html += '<div id="videoFrame" class="video-frame">';
+      html += '<video id="aeroVideo" controls playsinline preload="metadata"></video>';
+      html += '<div id="subOverlay" class="sub-overlay"><div id="subBox" class="sub-box"></div></div>';
+      html += '</div>';
+
+      // Loading / Buffering Overlay (Crimson Spinner, No Emoji)
+      html += '<div id="stageLoading" class="stage-overlay loading-bg show">'
+        + '<div class="loader-circle"><div class="spinner"></div></div>'
+        + '<div id="stageLoadText" class="loader-pill">Loading stream...</div>'
+        + '</div>';
+
+      // Tap-to-Play Overlay
+      html += '<button type="button" id="stageTap" class="stage-overlay tap-bg">'
+        + '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg>'
+        + '<span style="font-size:15px;font-weight:500;">Click to load</span>'
+        + '</button>';
+
+      // Error Overlay
+      html += '<div id="stageError" class="stage-overlay err-bg">'
+        + '<p id="stageErrText" style="max-width:440px;font-size:14px;color:#e4e4e7;">Stream error</p>'
+        + '<button type="button" id="btnRetryStream" class="btn-primary">Retry</button>'
+        + '</div>';
+      html += '</div>';
+
+      // 3-Row Stacked Control Block
+      html += '<div id="playerControlsWrap"></div>';
+
+      // Clickable Anime Info Card
+      html += '<div class="container player-info-card">'
+        + '<button type="button" id="btnBackToDetail" class="player-info-btn">'
+        + '<div class="player-info-thumb">'
+        + (anime.thumbnail_url ? '<img src="' + esc(anime.thumbnail_url) + '" alt="" />' : '')
+        + '</div>'
+        + '<div style="min-width:0;flex:1;">'
+        + '<div class="player-info-title">' + esc(anime.title) + ' &ndash; ' + esc(epNo) + '</div>'
+        + '<div class="player-info-meta">' + esc(metaLine) + '</div>'
+        + (seas ? '<div class="player-info-season">' + esc(seas) + '</div>' : '')
+        + '</div></button></div>';
+
+      // Utility Strip
+      html += '<div class="container"><div id="playerUtilWrap"></div></div>';
+      html += '</div>';
+
+      mainEl.innerHTML = html;
+
+      var vid = document.getElementById('aeroVideo');
+      if (vid) {
+        vid.addEventListener('loadedmetadata', updateVideoFrameFit);
+        vid.addEventListener('resize', updateVideoFrameFit);
+        vid.addEventListener('waiting', function () {
+          if (player.status === 'ready' && !player.needsTap) {
+            player.buffering = true;
+            updatePlayerOverlays();
+          }
+        });
+        vid.addEventListener('playing', function () {
+          player.buffering = false;
+          player.needsTap = false;
+          updatePlayerOverlays();
+        });
+        vid.addEventListener('canplay', function () {
+          player.buffering = false;
+          updatePlayerOverlays();
+        });
+        vid.addEventListener('seeked', renderSubtitleOverlayNow);
+        vid.addEventListener('volumechange', renderPlayerControls);
+      }
+
+      var stage = document.getElementById('playerStage');
+      if (stage && typeof ResizeObserver !== 'undefined') {
+        player.resizeObs = new ResizeObserver(updateVideoFrameFit);
+        player.resizeObs.observe(stage);
+      }
+
+      var tapBtn = document.getElementById('stageTap');
+      if (tapBtn) {
+        tapBtn.addEventListener('click', function () {
+          var v = document.getElementById('aeroVideo');
+          player.needsTap = false;
+          updatePlayerOverlays();
+          if (v) v.play().catch(function () {});
+        });
+      }
+
+      var retryBtn = document.getElementById('btnRetryStream');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', function () { loadEpisodeStream(); });
+      }
+
+      var backBtn = document.getElementById('btnBackToDetail');
+      if (backBtn) {
+        backBtn.addEventListener('click', function () {
+          if (state.detailData && state.detailData.id === anime.id) {
+            destroyPlayer();
+            state.view = 'detail';
+            syncNavState();
+            window.scrollTo(0, 0);
+            renderDetailView();
+          } else {
+            openDetail(anime.id);
+          }
+        });
+      }
+
+      startFrameSyncLoop();
+      updateVideoFrameFit();
+      loadEpisodeStream();
+    }
+
+    // ==================== GLOBAL HEADER / FOOTER / EVENTS ====================
+    function navigateTo(target) {
+      closeMobileDrawer();
+      closeSearchDropdowns();
+      window.scrollTo(0, 0);
+      if (target === 'home') loadHome(1);
+      else if (target === 'directory') loadDirectory(1);
+      else if (target === 'top') loadTop(1);
+      else if (target === 'queue') loadQueue();
+    }
+
+    var brandBtn = document.getElementById('btnBrandHome');
+    if (brandBtn) brandBtn.addEventListener('click', function () { navigateTo('home'); });
+
+    document.querySelectorAll('[data-nav], [data-foot-nav]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var dest = el.getAttribute('data-nav') || el.getAttribute('data-foot-nav');
+        navigateTo(dest);
+      });
+    });
+
+    if (menuToggle && mobileDrawer) {
+      menuToggle.addEventListener('click', function () {
+        mobileDrawer.classList.toggle('open');
+      });
+    }
+
+    var noticeClose = document.getElementById('btnCloseNotice');
+    var noticeBar = document.getElementById('noticeBar');
+    if (noticeClose && noticeBar) {
+      noticeClose.addEventListener('click', function () {
+        noticeBar.style.display = 'none';
+      });
+    }
+
+    // Desktop & Mobile Search Forms
+    function setupSearchBox(formId, inputEl, clearEl, ddEl) {
+      var form = document.getElementById(formId);
+      if (!inputEl) return;
+      inputEl.addEventListener('input', function () {
+        handleSearchInput(inputEl.value, ddEl, clearEl);
+      });
+      inputEl.addEventListener('focus', function () {
+        if (inputEl.value.trim().length >= 2 && ddEl && ddEl.innerHTML) {
+          ddEl.classList.add('open');
+        }
+      });
+      if (clearEl) {
+        clearEl.addEventListener('click', function () {
+          inputEl.value = '';
+          clearEl.classList.remove('show');
+          if (ddEl) { ddEl.classList.remove('open'); ddEl.innerHTML = ''; }
+          inputEl.focus();
+        });
+      }
+      if (form) {
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var q = inputEl.value.trim();
+          if (!q) return;
+          closeSearchDropdowns();
+          closeMobileDrawer();
+          openSearchView(q);
+        });
+      }
+    }
+
+    setupSearchBox('deskSearchForm', deskInput, deskClear, deskDd);
+    setupSearchBox('mobSearchForm', mobInput, mobClear, mobDd);
+
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (deskDd && !ev.target.closest('.search-desktop')) deskDd.classList.remove('open');
+      if (mobDd && !ev.target.closest('.mobile-search')) mobDd.classList.remove('open');
+      if (player.openMenu && (!t || !t.closest('.ctrl-block'))) {
+        player.openMenu = null;
+        renderPlayerControls();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', function () {
+      updateVideoFrameFit();
+      renderPlayerControls();
+    });
+    document.addEventListener('webkitfullscreenchange', function () {
+      updateVideoFrameFit();
+      renderPlayerControls();
+    });
+
+    syncNavState();
+    loadHome(1);
+  })();
+  </script>
+</body>
+</html>

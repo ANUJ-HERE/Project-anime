@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: aeropahe
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: ANIMEPAHE_API_URL
+        sync: false
