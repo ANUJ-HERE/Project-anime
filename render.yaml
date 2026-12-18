@@ -8,5 +8,7 @@ services:
     envVars:
       - key: PORT
         value: 10000
+      - key: PUBLIC_URL
+        value: https://aeropahe.onrender.com
       - key: ANIMEPAHE_API_URL
         sync: false
